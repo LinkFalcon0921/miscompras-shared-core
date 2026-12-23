@@ -1,5 +1,6 @@
 package buildsrc.convention
 
+import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.testing.Test
@@ -15,10 +16,13 @@ plugins {
 }
 
 group = "com.miscompras.core"
-version = "0.1.0-SNAPSHOT"
 
 kotlin {
     jvmToolchain(21)
+}
+
+configure<JavaPluginExtension> {
+    withSourcesJar()
 }
 
 tasks.withType<Test>().configureEach {
@@ -43,7 +47,7 @@ configure<PublishingExtension> {
         mavenLocal()
         maven {
             name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/miscompras/miscompras-shared-core")
+            url = uri("https://maven.pkg.github.com/linkfalcon0921/miscompras-shared-core")
             credentials {
                 username = System.getenv("GITHUB_ACTOR")
                 password = System.getenv("GITHUB_TOKEN")
