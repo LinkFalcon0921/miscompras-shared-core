@@ -17,3 +17,5 @@ plugins {
 }
 
 rootProject.name = "miscompras-shared-core"
+
+include(":shared-models")
