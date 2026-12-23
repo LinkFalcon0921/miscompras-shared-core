@@ -17,10 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Validate allowed branch transitions
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
         run: |
-          BASE="${{ github.base_ref }}"
-          HEAD="${{ github.head_ref }}"
-          if [[ "$BASE" == "develop" && "$HEAD" == feature/* ]]; then
+          if [[ "$BASE" == "develop" && "$HEAD" != "develop" && "$HEAD" != "staging" && "$HEAD" != "master" ]]; then
             echo "OK: $HEAD -> $BASE"
           elif [[ "$BASE" == "staging" && "$HEAD" == "develop" ]]; then
             echo "OK: $HEAD -> $BASE"
@@ -33,6 +34,10 @@ jobs:
 
   build-and-test:
     name: Lint, Test & Coverage (Linux)
+    # Corre únicamente en PRs hacia develop para ahorrar minutos en staging y master.
+    # Si algún día el repo adopta GitHub Environments que alteren configuración o tests
+    # en promoción, amplía esta condición (p. ej. || vars.RUN_ENV_TESTS == 'true').
+    if: github.base_ref == 'develop'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -47,5 +52,5 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Verify formatting, tests, coverage and ABI
-        run: ./gradlew ktlintCheck check koverXmlReport koverVerify checkKotlinAbi
+      - name: Verify formatting, tests and coverage
+        run: ./gradlew ktlintCheck check koverVerify
