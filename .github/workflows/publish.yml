@@ -4,13 +4,25 @@ on:
   push:
     tags:
       - "v*.*.*"
+  workflow_call:
+    inputs:
+      tag:
+        description: "SemVer tag to publish (e.g. v0.1.1)"
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "SemVer tag to publish (e.g. v0.1.1)"
+        required: true
+        type: string
 
 permissions:
   contents: write
   packages: write
 
 concurrency:
-  group: publish-${{ github.ref }}
+  group: publish-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -18,25 +30,33 @@ jobs:
     name: Verify, Publish & Create Release (Linux)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Validate SemVer tag and production branch ancestry
-        id: semver
+      - name: Resolve target tag
+        id: target
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${INPUT_TAG:-$REF_NAME}"
           if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "Invalid SemVer tag: $TAG (expected vX.Y.Z)"
             exit 1
           fi
           VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout tagged commit
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ steps.target.outputs.tag }}
+          fetch-depth: 0
+
+      - name: Validate production branch ancestry
+        run: |
           git fetch origin master
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
-            echo "Tagged commit $GITHUB_SHA does not belong to origin/master."
+          TAG_SHA=$(git rev-parse HEAD)
+          if ! git merge-base --is-ancestor "$TAG_SHA" origin/master; then
+            echo "Tagged commit $TAG_SHA (${{ steps.target.outputs.tag }}) does not belong to origin/master."
             exit 1
           fi
 
@@ -53,15 +73,16 @@ jobs:
         env:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./gradlew ktlintCheck check koverVerify checkKotlinAbi -Pversion="${{ steps.semver.outputs.version }}" publish
+        run: ./gradlew ktlintCheck check koverVerify checkKotlinAbi -Pversion="${{ steps.target.outputs.version }}" publish
 
       - name: Create GitHub Release if missing
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.semver.outputs.version }}
+          TAG: ${{ steps.target.outputs.tag }}
+          VERSION: ${{ steps.target.outputs.version }}
         run: |
-          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
-            echo "El release ${GITHUB_REF_NAME} ya existe."
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "El release ${TAG} ya existe."
             exit 0
           fi
 
@@ -72,7 +93,7 @@ jobs:
           - \`com.miscompras.core:shared-domain:${VERSION}\`
           EOF
 
-          gh release create "${GITHUB_REF_NAME}" \
-            --title "${GITHUB_REF_NAME}" \
+          gh release create "${TAG}" \
+            --title "${TAG}" \
             --generate-notes \
             --notes-file release_notes.md
