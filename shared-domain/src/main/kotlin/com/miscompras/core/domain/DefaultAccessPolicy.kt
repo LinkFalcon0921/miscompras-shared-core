@@ -1,6 +1,8 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
+import com.miscompras.core.contracts.domain.AccessPolicy
+import com.miscompras.core.contracts.domain.PolicyDecision
 import com.miscompras.core.models.MembershipType
 import com.miscompras.core.models.RoomMemberDto
 import com.miscompras.core.models.RoomPermissionRole
@@ -9,63 +11,6 @@ import com.miscompras.core.models.RoomSummaryDto
 import com.miscompras.core.models.UserPreferencesDto
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
-
-interface AccessPolicy {
-    fun canEditRoomData(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-    ): PolicyDecision
-
-    fun canDeleteRoom(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-        deleteConditionsMet: Boolean = true,
-    ): PolicyDecision
-
-    fun canViewSettlement(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-    ): PolicyDecision
-
-    fun canEditSettlement(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-    ): PolicyDecision
-
-    fun canMarkMemberPaid(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-        hasPendingPayments: Boolean,
-    ): PolicyDecision
-
-    fun canCloseOrExtendRoom(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-        now: Instant,
-    ): PolicyDecision
-
-    fun canProposeAlternative(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-    ): PolicyDecision
-
-    fun canSendDecisionPing(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-    ): PolicyDecision
-
-    fun isMembershipActive(
-        member: RoomMemberDto,
-        now: Instant,
-    ): Boolean
-
-    fun canUploadPersistentMedia(userPrefs: UserPreferencesDto): PolicyDecision
-
-    fun shouldNotifyUser(
-        userPrefs: UserPreferencesDto,
-        roomState: RoomState,
-    ): Boolean
-}
 
 class DefaultAccessPolicy : AccessPolicy {
     private val editBufferBeforeClose = 1.hours

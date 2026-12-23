@@ -63,7 +63,8 @@ Consulta estos documentos antes de programar según la pregunta que necesites re
 
 ## 6. Estándar SOLID y Contratos de Dominio
 
-- Toda lógica de negocio, política, máquina de estado, validador, reconciliador o calculador en `:shared-domain` DEBE definirse como `interface` pública (contrato) + implementación concreta `class Default<Nombre>` con inyección de dependencias por constructor.
+- **Separación de capas:** `:shared-models` (datos puros) ← `:shared-contracts` (contratos wire + interfaces de dominio en `com.miscompras.core.contracts.domain`) ← `:shared-domain` (implementaciones concretas `class Default<Nombre>`).
+- Toda lógica de negocio, política, máquina de estado, validador, reconciliador o calculador DEBE definirse como `interface` pública en `:shared-contracts` (`com.miscompras.core.contracts.domain`) + implementación concreta `class Default<Nombre>` en `:shared-domain` con inyección de dependencias por constructor.
 - Prohibido usar `object` singletons para servicios o reglas de negocio (los `object` se reservan exclusivamente para constantes `const val` puras como `ApiHeaders`/`ApiLimits`/`ApiRoutes` y ramas `data object` dentro de un `sealed interface`).
 - Toda decisión, resultado de validación, transición de estado o resultado de reconciliación con múltiples salidas DEBE modelarse como `sealed interface` exhaustivo.
 - Las colaboraciones entre componentes de dominio (ej. `DefaultOfflineReconciler` usando `RoomStateMachine`, `CardStateMachine`, `AccessPolicy`) deben recibir los contratos (`interface`) por constructor, nunca invocar implementaciones concretas globales.

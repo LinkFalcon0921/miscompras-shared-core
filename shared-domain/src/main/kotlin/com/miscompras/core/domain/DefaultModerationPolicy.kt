@@ -1,16 +1,8 @@
 package com.miscompras.core.domain
 
-data class ModerationResult(
-    val isAllowed: Boolean,
-    val matchedTerms: List<String>,
-)
-
-interface ModerationPolicy {
-    fun evaluate(
-        text: String,
-        blockedTerms: Collection<String>,
-    ): ModerationResult
-}
+import com.miscompras.core.contracts.domain.ModerationPolicy
+import com.miscompras.core.contracts.domain.ModerationResult
+import com.miscompras.core.contracts.domain.TextSanitizer
 
 class DefaultModerationPolicy(
     private val textSanitizer: TextSanitizer = DefaultTextSanitizer(),

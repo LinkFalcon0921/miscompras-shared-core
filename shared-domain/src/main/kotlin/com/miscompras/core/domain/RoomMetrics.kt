@@ -1,21 +1,13 @@
 package com.miscompras.core.domain
 
+import com.miscompras.core.contracts.domain.GalleryClassifier
+import com.miscompras.core.contracts.domain.RoomMetricsCalculator
 import com.miscompras.core.models.CardDto
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.GalleryMediaGroup
 import com.miscompras.core.models.MediaKind
 import com.miscompras.core.models.RoomCounts
 import com.miscompras.core.models.RoomState
-
-interface RoomMetricsCalculator {
-    fun computeCounts(
-        cards: List<CardDto>,
-        mediaCount: Int,
-        memberCount: Int,
-    ): RoomCounts
-
-    fun primaryActionLabel(state: RoomState): String
-}
 
 class DefaultRoomMetricsCalculator : RoomMetricsCalculator {
     override fun computeCounts(
@@ -56,10 +48,6 @@ class DefaultRoomMetricsCalculator : RoomMetricsCalculator {
             RoomState.ACTIVE, RoomState.CHECKOUT -> "Retomar compra"
             RoomState.CLOSED, RoomState.ARCHIVED -> "Ver resumen"
         }
-}
-
-interface GalleryClassifier {
-    fun classify(kind: MediaKind): GalleryMediaGroup
 }
 
 class DefaultGalleryClassifier : GalleryClassifier {

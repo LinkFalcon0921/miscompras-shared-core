@@ -1,15 +1,9 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
-import com.miscompras.core.contracts.ApiLimits
+import com.miscompras.core.contracts.domain.CardValidator
+import com.miscompras.core.contracts.domain.PolicyDecision
 import com.miscompras.core.models.EncryptedEnvelope
-
-interface CardValidator {
-    fun validatePayloadSize(
-        envelope: EncryptedEnvelope,
-        maxBytes: Int = ApiLimits.MAX_ENCRYPTED_PAYLOAD_BYTES,
-    ): PolicyDecision
-}
 
 class DefaultCardValidator : CardValidator {
     override fun validatePayloadSize(

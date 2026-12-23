@@ -1,16 +1,6 @@
 package com.miscompras.core.domain
 
-import com.miscompras.core.contracts.ApiLimits
-
-interface TextSanitizer {
-    fun truncateNotes(
-        notes: String,
-        recommendedLimit: Int = ApiLimits.RECOMMENDED_NOTES_LENGTH,
-        hardLimit: Int = ApiLimits.SEMANTIC_NOTES_MAX_LENGTH,
-    ): String
-
-    fun normalizeTitle(title: String): String
-}
+import com.miscompras.core.contracts.domain.TextSanitizer
 
 class DefaultTextSanitizer : TextSanitizer {
     private val semanticDelimiters = charArrayOf('.', ',', '\n', ' ')

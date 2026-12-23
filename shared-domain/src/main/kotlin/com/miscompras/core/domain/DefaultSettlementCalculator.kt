@@ -1,31 +1,14 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
+import com.miscompras.core.contracts.domain.PolicyDecision
+import com.miscompras.core.contracts.domain.SettlementCalculator
 import com.miscompras.core.models.MemberPaymentStatus
 import com.miscompras.core.models.MemberSplitEntry
 import com.miscompras.core.models.PaymentMethodType
 import com.miscompras.core.models.RoomMemberDto
 import com.miscompras.core.models.RoomSettlementContent
 import com.miscompras.core.models.SettlementBalance
-
-interface SettlementCalculator {
-    fun validateCheckoutInput(
-        totalAmountMinor: Long,
-        paymentMethodType: PaymentMethodType?,
-    ): PolicyDecision
-
-    fun splitEvenly(
-        totalAmountMinor: Long,
-        includedActorIds: List<String>,
-    ): List<MemberSplitEntry>
-
-    fun isSettlementBalanced(settlement: RoomSettlementContent): PolicyDecision
-
-    fun computeSettlementBalance(
-        settlement: RoomSettlementContent,
-        members: List<RoomMemberDto>,
-    ): SettlementBalance
-}
 
 class DefaultSettlementCalculator : SettlementCalculator {
     override fun validateCheckoutInput(

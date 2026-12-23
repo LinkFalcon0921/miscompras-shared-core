@@ -6,35 +6,16 @@ import com.miscompras.core.contracts.ApiLimits
 import com.miscompras.core.contracts.OfflineMutationDto
 import com.miscompras.core.contracts.RoomEvent
 import com.miscompras.core.contracts.RoomEventEnvelope
+import com.miscompras.core.contracts.domain.AccessPolicy
+import com.miscompras.core.contracts.domain.AppliedMutationRecord
+import com.miscompras.core.contracts.domain.ConflictResolver
+import com.miscompras.core.contracts.domain.OfflineReconcileResult
+import com.miscompras.core.contracts.domain.OfflineReconciler
+import com.miscompras.core.contracts.domain.PolicyDecision
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.RoomMemberDto
 import com.miscompras.core.models.RoomSummaryDto
 import kotlin.time.Instant
-
-data class AppliedMutationRecord(
-    val idempotencyKey: String,
-    val cardId: String,
-    val action: String,
-    val previousState: CardState?,
-    val newState: CardState,
-    val actorId: String,
-    val timestampUtc: String,
-)
-
-data class OfflineReconcileResult(
-    val applied: List<AppliedMutationRecord>,
-    val conflicts: List<ApiErrorResponse>,
-    val resyncRequired: Boolean,
-    val newSequence: Long,
-)
-
-interface ConflictResolver {
-    fun resolveCardMutation(
-        cardId: String,
-        targetState: CardState,
-        interveningEvents: List<RoomEventEnvelope>,
-    ): PolicyDecision
-}
 
 class DefaultConflictResolver : ConflictResolver {
     override fun resolveCardMutation(
@@ -58,29 +39,6 @@ class DefaultConflictResolver : ConflictResolver {
         }
         return PolicyDecision.Allowed
     }
-}
-
-interface OfflineReconciler {
-    fun reconcile(
-        room: RoomSummaryDto,
-        actorId: String,
-        baseSequenceNumber: Long,
-        currentSequence: Long,
-        maxSequenceGap: Long,
-        mutations: List<OfflineMutationDto>,
-        interveningEvents: List<RoomEventEnvelope>,
-        processedIdempotencyKeys: Set<String>,
-        currentCardStates: Map<String, CardState>,
-        now: Instant,
-    ): OfflineReconcileResult
-
-    fun canApplyPaymentStatusOffline(
-        room: RoomSummaryDto,
-        member: RoomMemberDto,
-        idempotencyKey: String,
-        processedIdempotencyKeys: Set<String>,
-        hasPendingPayments: Boolean,
-    ): PolicyDecision
 }
 
 class DefaultOfflineReconciler(

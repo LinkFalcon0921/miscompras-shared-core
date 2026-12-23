@@ -1,33 +1,14 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
+import com.miscompras.core.contracts.domain.InviteExpirationTimestamps
+import com.miscompras.core.contracts.domain.InvitePolicy
+import com.miscompras.core.contracts.domain.PolicyDecision
 import com.miscompras.core.models.InviteAuditDto
 import com.miscompras.core.models.InviteDurationPreset
 import com.miscompras.core.models.MembershipType
 import com.miscompras.core.models.RoomSummaryDto
 import kotlin.time.Instant
-
-data class InviteExpirationTimestamps(
-    val linkExpiresAtUtc: String,
-    val accessExpiresAtUtc: String?,
-)
-
-interface InvitePolicy {
-    fun canIssueInvite(room: RoomSummaryDto): PolicyDecision
-
-    fun validateInviteRedemption(
-        invite: InviteAuditDto,
-        isRevoked: Boolean,
-        now: Instant,
-    ): PolicyDecision
-
-    fun computeExpirations(
-        now: Instant,
-        linkDuration: InviteDurationPreset,
-        membershipType: MembershipType,
-        accessDuration: InviteDurationPreset?,
-    ): InviteExpirationTimestamps
-}
 
 class DefaultInvitePolicy : InvitePolicy {
     override fun canIssueInvite(room: RoomSummaryDto): PolicyDecision {

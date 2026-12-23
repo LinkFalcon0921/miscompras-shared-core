@@ -4,6 +4,10 @@ import com.miscompras.core.contracts.ApiErrorCode
 import com.miscompras.core.contracts.OfflineMutationDto
 import com.miscompras.core.contracts.RoomEvent
 import com.miscompras.core.contracts.RoomEventEnvelope
+import com.miscompras.core.contracts.domain.AccessPolicy
+import com.miscompras.core.contracts.domain.ConflictResolver
+import com.miscompras.core.contracts.domain.OfflineReconciler
+import com.miscompras.core.contracts.domain.PolicyDecision
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.EncryptedEnvelope
 import com.miscompras.core.models.LiveOperationalRole

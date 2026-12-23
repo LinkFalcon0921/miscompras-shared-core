@@ -1,15 +1,10 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
+import com.miscompras.core.contracts.domain.PolicyDecision
+import com.miscompras.core.contracts.domain.RoomStateMachine
 import com.miscompras.core.models.RoomState
 import com.miscompras.core.models.RoomSummaryDto
-
-interface RoomStateMachine {
-    fun canTransition(
-        room: RoomSummaryDto,
-        targetState: RoomState,
-    ): PolicyDecision
-}
 
 class DefaultRoomStateMachine : RoomStateMachine {
     private val allowedTransitions: Map<RoomState, Set<RoomState>> =

@@ -1,6 +1,8 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
+import com.miscompras.core.contracts.domain.AccessPolicy
+import com.miscompras.core.contracts.domain.PolicyDecision
 import com.miscompras.core.models.EncryptedEnvelope
 import com.miscompras.core.models.LiveOperationalRole
 import com.miscompras.core.models.MemberPaymentStatus
