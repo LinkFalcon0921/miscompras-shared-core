@@ -53,9 +53,9 @@ flowchart TB
 
 ## 3. Estrategia de Ramas y Gobernanza (PR-Only)
 
-* Ramas de trabajo: `feat/*`, `fix/*`, `chore/*` creadas desde `develop`.
-* Ramas protegidas: `develop` (integración), `staging` (beta de 4 usuarios) y `main` (producción).
-* **Cero Desecho:** Prohibidos los *commits* directos a ramas protegidas; todo entra por Pull Request con CI en verde y aprobación del Auditor Humano.
+* Ramas de trabajo: `feature/*`, `fix/*`, `docs/*`, `chore/*` creadas desde `develop`.
+* Ramas protegidas: `develop` (integración), `staging` (beta de 4 usuarios) y `master` (producción).
+* **Cero Desecho:** Prohibidos los *commits* directos a ramas protegidas; todo entra por Pull Request con CI en verde (`ktlintCheck`, `check`, `koverVerify`, `checkKotlinAbi`) y aprobación del Auditor Humano. Publicación SemVer (`v*.*.*`) desde `master` vía `.github/workflows/publish.yml`.
 
 ---
 

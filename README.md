@@ -1,62 +1,57 @@
 # `miscompras-shared-core`
 
-Librería **Kotlin Multiplatform (KMP)** pura que actúa como la **única fuente de verdad en código** (modelos, contratos API/SSE y lógica de dominio determinista) para el ecosistema **Mis Compras**.
+Librería JVM pura (**Kotlin `2.5.0` / Java `21`**) que actúa como la **única fuente de verdad en código** (modelos, contratos API/SSE y lógica de dominio determinista) para el ecosistema **Mis Compras**.
 
-Es consumida simultáneamente por el servidor (**Backend / Ktor JVM**) y la aplicación móvil (**Android / KMP**), garantizando que cualquier cambio de contrato o regla de negocio se valide en tiempo de compilación en ambos extremos.
-
----
-
-## 🎯 Objetivo
-
-* **Desacoplar el dominio de la infraestructura:** Concentrar entidades, sobres cifrados, contratos de comunicación y validadores sin depender de bases de datos, frameworks HTTP ni SDKs de plataforma.
-* **Garantizar Zero-Knowledge (E2EE):** Todo contenido sensible (títulos, notas, montos en centavos, métodos de pago y referencias multimedia) viaja dentro de `EncryptedEnvelope`.
-* **Evitar duplicación y desincronización:** Un único paquete versionado con SemVer alimenta tanto al servidor como al cliente móvil.
+Es consumida simultáneamente por el servidor (**Backend / Ktor JVM**) y la aplicación móvil (**Android**), garantizando que cualquier cambio de contrato o regla de negocio se valide en tiempo de compilación en ambos extremos.
 
 ---
 
-## 📦 Módulos y Funciones
+## 🎯 Objetivo y Reglas Clave
 
-| Módulo | Función Principal | Qué contiene |
+* **Desacoplar el dominio de la infraestructura:** Concentrar entidades, sobres cifrados, contratos de comunicación y validadores sin depender de Android SDK, Ktor, bases de datos ni red.
+* **Garantizar Zero-Knowledge (E2EE):** Todo contenido sensible (títulos, notas, montos en centavos `Long`, métodos de pago y referencias multimedia) viaja dentro de `EncryptedEnvelope`.
+* **Duraciones tipadas:** `InviteDurationPreset` está implementado como `@JvmRecord data class InviteDurationPreset(val duration: kotlin.time.Duration)` (en lugar de `enum class`).
+* **Ciclo de vida bifurcado:**
+  * **Sala efímera (`EPHEMERAL_TTL`):** al cerrarse (`CLOSED` / `ARCHIVED`), pasa a registro histórico inmutable de solo lectura (`isImmutableRecord = true`, `ROOM_IMMUTABLE_RECORD`).
+  * **Sesión común (`MANUAL_CLOSE`, `PERMANENT`, `RECURRENT`):** borrado lógico (*tombstone*) condicional solo por `OWNER`, preservando `MemberPaymentStatus`, `SettlementBalance` y `RoomSettlementContent`.
+
+---
+
+## 📦 Módulos y Versionado
+
+- **Versión inicial:** `0.1.0` (política SemVer `v*.*.*` desde la rama de producción `master`).
+
+| Módulo | Coordenada Maven (`com.miscompras.core`) | Qué contiene |
 | :--- | :--- | :--- |
-| **`:shared-models`** | Estructuras de datos inmutables y enums. | Enumeraciones (`RoomState`, `CardState`, `MediaKind`, roles y membresías), `EncryptedEnvelope`, `MediaRef`, payloads descifrados (`CardContent`, `RoomSettlementContent`) y DTOs operativos visibles para el BFF (`RoomSummaryDto`, `RoomMemberDto`, `TimelineEventDto`). |
-| **`:shared-contracts`** | Contratos de red y tiempo real. | Pares `Request`/`Response` serializables (Bootstrap/Flags, Salas, Invitaciones, Tarjetas, Pings urgentes, Presencia, `CHECKOUT`, Medios y Usuario), la unión sellada de eventos SSE (`RoomStreamEvent`) y los errores estandarizados (`DomainError`). |
-| **`:shared-domain`** | Lógica de negocio pura y determinista. | **`StateTransitionValidator`** (máquinas de estado), **`ConflictResolver`** (precedencia *Delete-Wins*), **`RoomLifecyclePolicy`** (buffer 1h, gracia 2h, expiración efímera), **`CooldownEvaluator`**, **`CardTextProcessor`** (recorte 200/250 chars y detección de duplicados), **`SettlementCalculator`** (dinero exacto en `Long` centavos y `splitEvenly`) y **`AuthorizationPolicy`**. |
-
-> **Restricción estricta:** Ningún módulo importa Android SDK, iOS UIKit, Ktor Server/Client, Room, SQLite, PostgreSQL ni Firebase.
+| **`:shared-models`** | `com.miscompras.core:shared-models:0.1.0` | `CoreJson`, enums, `InviteDurationPreset`, `EncryptedEnvelope`, `MediaRef`, payloads descifrados y DTOs operativos. |
+| **`:shared-contracts`** | `com.miscompras.core:shared-contracts:0.1.0` | `ApiHeaders`/`ApiLimits`/`ApiRoutes`, `ApiErrorCode`/`ApiErrorResponse`, pares `Request`/`Response`, `PushDataPayload` y `RoomEvent` (25 subtipos SSE). |
+| **`:shared-domain`** | `com.miscompras.core:shared-domain:0.1.0` | Implementaciones de lógica de negocio pura y determinista sin dependencias de infraestructura. |
 
 ---
 
-## 🛠️ Stack y Requisitos
+## 🛠️ Stack y CI/CD
 
-* **Kotlin:** `2.5.x` (Multiplatform)
-* **Java (JDK):** `21`
-* **Serialización:** `kotlinx.serialization` (JSON, propiedades `camelCase` en Kotlin y `snake_case` en wire via `@SerialName`)
-* **CI/CD:** GitHub Actions (ejecutores **Linux**, sin pipelines macOS en v1.0–v1.2)
-  * `ci.yml`: Ejecuta `./gradlew check` en cada *Pull Request*.
-  * `publish.yml`: Publica los artefactos en **GitHub Packages** al crear un tag SemVer (`v*.*.*`).
+* **Kotlin:** `2.5.0` (JVM-only) · **Java:** `21` · **Serialización:** `kotlinx-serialization-json` `1.13.0`
+* **Calidad:** `ktlint` `15.0.1`, Kotest `6.2.7`, MockK `1.14.13`, Kover `0.9.11` (`koverVerify`), Kotlin `abiValidation` (`checkKotlinAbi`).
+* **Workflows (Linux):**
+  * `ci.yml`: Valida flujo de ramas (`feature/* -> develop -> staging -> master`) y ejecuta `./gradlew ktlintCheck check koverXmlReport koverVerify checkKotlinAbi`.
+  * `publish.yml`: Al hacer push de un tag SemVer (`v*.*.*`) sobre un commit de `master`, ejecuta verificación completa y publica en **GitHub Packages**.
 
 ---
 
-## 🚀 Instalación Local (Desarrollo vía Repositorio)
+## 🚀 Consumo desde `RepoBackend` / `RepoAndroid`
 
-Si quieres clonar el proyecto y probarlo localmente en el Backend o la App móvil antes de publicar un tag:
-
-### 1. Clonar y verificar en Linux/macOS/Windows
-```bash
-git clone https://github.com/<TU_USUARIO>/miscompras-shared-core.git
-cd miscompras-shared-core
-
-# Asegurar uso de JDK 21
-./gradlew check
+### Opción A — Composite Build local (`includeBuild`)
+En el `settings.gradle.kts` del proyecto consumidor:
+```kotlin
+includeBuild("../miscompras-shared-core")
 ```
 
-### 2. Publicar en el caché local de Maven (`mavenLocal`)
+### Opción B — Caché local (`mavenLocal`)
 ```bash
-./gradlew publishToMavenLocal
+./gradlew publishToMavenLocal -Pversion=0.1.0-local
 ```
-
-### 3. Consumir desde `RepoBackend` o `RepoMobile`
-En el archivo `settings.gradle.kts` del proyecto consumidor:
+En el `settings.gradle.kts` consumidor:
 ```kotlin
 dependencyResolutionManagement {
     repositories {
@@ -66,55 +61,55 @@ dependencyResolutionManagement {
 }
 ```
 
-En el `build.gradle.kts` del módulo consumidor:
+### Opción C — GitHub Packages (releases `v*.*.*`)
+Los repositorios consumidores necesitan un token con permiso `read:packages`:
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        maven {
+            url = uri("https://maven.pkg.github.com/linkfalcon0921/miscompras-shared-core")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR") ?: providers.gradleProperty("gpr.user").orNull
+                password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").orNull
+            }
+        }
+        mavenCentral()
+    }
+}
+```
+
+En `build.gradle.kts`:
 ```kotlin
 dependencies {
-    implementation("com.miscompras.core:shared-models:1.0.0-SNAPSHOT")
-    implementation("com.miscompras.core:shared-contracts:1.0.0-SNAPSHOT")
-    implementation("com.miscompras.core:shared-domain:1.0.0-SNAPSHOT")
+    implementation("com.miscompras.core:shared-models:0.1.0")
+    implementation("com.miscompras.core:shared-contracts:0.1.0")
+    implementation("com.miscompras.core:shared-domain:0.1.0")
 }
 ```
 
 ---
 
-## 🌐 Consumo Remoto vía GitHub Packages (Sin Servidor Maven Propio)
+## 🏷️ Cómo cortar un Release desde `master`
 
-1. Crea y sube un tag semántico en `main`:
+1. Asegúrate de que `staging` fue validada y fusionada en `master` mediante PR aprobado.
+2. En `master` actualizada, crea y sube el tag SemVer:
    ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
+   git checkout master
+   git pull origin master
+   git tag v0.1.0
+   git push origin v0.1.0
    ```
-2. GitHub Actions publicará automáticamente los 3 módulos en el registro del repositorio.
-3. En el `settings.gradle.kts` del proyecto consumidor:
-   ```kotlin
-   dependencyResolutionManagement {
-       repositories {
-           maven {
-               url = uri("https://maven.pkg.github.com/<TU_USUARIO>/miscompras-shared-core")
-               credentials {
-                   username = System.getenv("GITHUB_ACTOR") ?: providers.gradleProperty("gpr.user").orNull
-                   password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").orNull
-               }
-           }
-           mavenCentral()
-       }
-   }
-   ```
-4. En el `build.gradle.kts`:
-   ```kotlin
-   dependencies {
-       implementation("com.miscompras.core:shared-models:1.0.0")
-       implementation("com.miscompras.core:shared-contracts:1.0.0")
-       implementation("com.miscompras.core:shared-domain:1.0.0")
-   }
-   ```
+3. `.github/workflows/publish.yml` validará que el commit pertenezca a `master`, ejecutará todas las verificaciones y publicará los 3 artefactos en GitHub Packages con versión `0.1.0`.
 
 ---
 
-## 📋 Comandos Útiles
+## 📋 Comandos Gradle Verificados
 
 | Comando | Descripción |
 | :--- | :--- |
-| `./gradlew check` | Compila los 3 módulos y ejecuta todas las pruebas unitarias en JVM/Linux. |
-| `./gradlew :shared-domain:jvmTest` | Ejecuta únicamente las pruebas de reglas puras de dominio. |
-| `./gradlew publishToMavenLocal` | Instala la versión actual en `~/.m2/repository`. |
+| `./gradlew ktlintCheck` | Verifica formato y estilo Kotlin/Gradle. |
+| `./gradlew check` | Compila los 3 módulos y ejecuta todas las pruebas Kotest. |
+| `./gradlew koverHtmlReport` | Genera el reporte HTML de cobertura en cada módulo. |
+| `./gradlew koverVerify` | Valida los umbrales mínimos de cobertura con Kover. |
+| `./gradlew checkKotlinAbi` | Verifica compatibilidad binaria contra los dumps `.api` base. |
+| `./gradlew publishToMavenLocal` | Instala los artefactos (incluyendo `sourcesJar`) en `~/.m2/repository`. |
