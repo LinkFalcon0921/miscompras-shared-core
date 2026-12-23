@@ -6,17 +6,39 @@ on:
       - develop
       - staging
       - master
+      - main
   push:
     branches:
       - develop
       - staging
       - master
+      - main
 
 jobs:
-  check:
-    name: Build & Test (Linux)
+  validate-branch-flow:
+    name: Validate Branch Flow
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    steps:
+      - name: Enforce PR branch flow
+        run: |
+          HEAD_REF="${{ github.head_ref }}"
+          BASE_REF="${{ github.base_ref }}"
+          echo "PR: $HEAD_REF -> $BASE_REF"
+          if [[ "$BASE_REF" == "develop" && "$HEAD_REF" =~ ^(feature|fix|docs|chore)/.+ ]]; then
+            exit 0
+          elif [[ "$BASE_REF" == "staging" && "$HEAD_REF" == "develop" ]]; then
+            exit 0
+          elif [[ ( "$BASE_REF" == "master" || "$BASE_REF" == "main" ) && "$HEAD_REF" == "staging" ]]; then
+            exit 0
+          else
+            echo "Invalid branch flow: $HEAD_REF -> $BASE_REF"
+            exit 1
+          fi
 
+  build-and-test:
+    name: Build, Lint, Test & Publish Local (Linux)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,5 +52,5 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run Gradle check
-        run: ./gradlew check
+      - name: Run ktlint, checks, Kover XML and publishToMavenLocal
+        run: ./gradlew ktlintCheck check koverXmlReport publishToMavenLocal
