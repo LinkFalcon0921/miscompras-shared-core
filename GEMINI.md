@@ -1,62 +1,68 @@
 # GEMINI.md — `miscompras-shared-core`
 
-## 1. Propósito y Contexto
-
-`miscompras-shared-core` es una librería **Kotlin Multiplatform (KMP)** pura que actúa como la **única fuente de verdad en código** (modelos, contratos API/SSE y lógica de dominio determinista) para el ecosistema **Mis Compras**.
-
-Es consumida por:
-- **Backend (`RepoBackend`):** Ktor / JVM.
-- **Cliente Móvil (`RepoMobile`):** Android / KMP.
-
-### Principios Rectores
-- **Independencia de Infraestructura:** Ningún módulo puede importar Android SDK, iOS UIKit, Ktor Server/Client, Room, SQLite, PostgreSQL ni Firebase.
-- **Zero-Knowledge (E2EE) en contenido / State-Aware en flujo:** Todo contenido sensible (títulos, notas, montos en centavos, métodos de pago, referencias multimedia) viaja opaco dentro de `EncryptedEnvelope`. El servidor solo ve metadatos operativos (`room_id`, `card_id`, `actor_id`, roles, estados, `sequence_number`, `timestamp_utc`).
-- **Offline-First:** La divergencia se resuelve en el servidor mediante reconciliación diferencial y precedencia *Delete-Wins*.
+> Guía rápida de contexto, reglas innegociables e índice de lectura hacia la documentación del repositorio como única fuente de verdad.
 
 ---
 
-## 2. Arquitectura Modular
+## 1. Identidad y Propósito del Proyecto
 
-| Módulo | Responsabilidad | Dependencias |
+`miscompras-shared-core` (`com.miscompras.core`) es la librería compartida **Kotlin Multiplatform (KMP)** pura que actúa como la única fuente de verdad en código para el ecosistema **Mis Compras**.
+
+- **Consumidores:** Cliente móvil (`RepoMobile`, KMP/Android) y Backend (`RepoBackend`, Ktor/JVM), vía Gradle / **GitHub Packages**.
+- **Módulos puros (3):**
+  - `:shared-models` — Entidades inmutables, enums, `EncryptedEnvelope`, `MediaRef`, payloads descifrados y DTOs operativos.
+  - `:shared-contracts` — Pares `Request`/`Response` serializables, eventos SSE (`RoomStreamEvent`) y errores estandarizados (`DomainError`).
+  - `:shared-domain` — Lógica de negocio pura y determinista (máquinas de estado, `ConflictResolver`, políticas de ciclo de vida, `SettlementCalculator`, `AuthorizationPolicy`).
+
+---
+
+## 2. Stack y Restricciones Técnicas
+
+- **Stack:** Kotlin `2.5.x` (Multiplatform), Java (JDK) `21`, Gradle, `kotlinx.serialization` (JSON), GitHub Actions.
+- **Restricción estricta de pureza:** Prohibido importar SDKs de Android, iOS UIKit, Ktor (Server/Client), motores de base de datos (Room, SQLite, PostgreSQL, Firebase), librerías de red o frameworks de UI dentro de `:shared-models`, `:shared-contracts` y `:shared-domain`.
+
+---
+
+## 3. Mapa de Documentación
+
+Consulta estos documentos antes de programar según la pregunta que necesites resolver:
+
+| Documento | Qué pregunta responde | Cuándo consultarlo |
 | :--- | :--- | :--- |
-| `:shared-models` | Estructuras de datos inmutables, enums (`RoomState`, `CardState`, `MediaKind`, roles, membresías), `EncryptedEnvelope`, `MediaRef`, payloads descifrados (`CardContent`, `RoomSettlementContent`) y DTOs operativos (`RoomSummaryDto`, `RoomMemberDto`, `TimelineEventDto`). | Ninguna interna |
-| `:shared-contracts` | Pares `Request`/`Response` serializables, unión sellada de eventos SSE (`RoomStreamEvent` con discriminador `"event_type"`) y errores estandarizados (`DomainError`). | `:shared-models` |
-| `:shared-domain` | Lógica de negocio pura y determinista: `StateTransitionValidator`, `ConflictResolver` (*Delete-Wins*), `RoomLifecyclePolicy` (buffer 1h, gracia 2h, expiración efímera), `CooldownEvaluator`, `CardTextProcessor` (recorte 200/250 chars y duplicados), `SettlementCalculator` (`Long` centavos, `splitEvenly`) y `AuthorizationPolicy`. | `:shared-models`, `:shared-contracts` |
+| [README.md](./README.md) | ¿Cómo se compila, publica localmente (`mavenLocal`) y consume el paquete vía GitHub Packages? | Al configurar el entorno, dependencias o publicación. |
+| [docs/dise_o_de_arquitectura_del_sistema.md](./docs/dise_o_de_arquitectura_del_sistema.md) | ¿Cuáles son las fronteras E2EE, roles (`OWNER`/`ADMIN`/`MEMBER`/`EPHEMERAL_GUEST`, `BUYER`/`CONSULTANT`), membresías, multimedia y flujo de `CHECKOUT`? | Antes de diseñar o modificar reglas de seguridad, roles, medios o caja. |
+| [docs/especificaci_n_agn_stica_de_api_y_eventos.md](./docs/especificaci_n_agn_stica_de_api_y_eventos.md) | ¿Cómo funcionan las máquinas de estado (`RoomState`, `CardState`), comandos, `RoomStreamEvent` y `EncryptedEnvelope`? | Antes de tocar contratos en `:shared-contracts` o transiciones de estado. |
+| [docs/esquema_de_persistencia_abstracto_y_flujo_de_datos.md](./docs/esquema_de_persistencia_abstracto_y_flujo_de_datos.md) | ¿Qué entidades, campos cifrados vs. metadatos operativos y flujo de escritura/caché existen? | Antes de alinear DTOs, snapshots, `Timeline` o metadatos de persistencia. |
+| [docs/estrategia_ag_ntica_modularidad_y_pipeline_ci_cd.md](./docs/estrategia_ag_ntica_modularidad_y_pipeline_ci_cd.md) | ¿Cuál es la topología de los 3 repositorios, la estrategia de ramas y los *Quality Gates* en Linux? | Antes de preparar PRs, pruebas obligatorias o cambios de CI/CD. |
 
 ---
 
-## 3. Convenciones Técnicas y Contratos
+## 4. Invariantes Innegociables
 
-- **Stack:** Kotlin `2.5.x` (Multiplatform), JDK `21`, `kotlinx.serialization` (JSON).
-- **Serialización:** Propiedades Kotlin en `camelCase`; wire JSON en `snake_case` mediante `@SerialName`.
-- **Dinero:** Exacto en `Long` (unidad mínima / centavos). Prohibido usar `Float` o `Double`.
-- **Tiempo:** ISO-8601 UTC (`YYYY-MM-DDTHH:MM:SS.sssZ`).
-- **Idempotencia:** Toda mutación requiere `Idempotency-Key` (UUID v4).
-- **Cifrado (`EncryptedEnvelope`):** Incluye `key_version`, `algorithm` (`AEAD_V1`), `nonce`, `ciphertext`, `byte_length`.
-
-### Reglas de Dominio Críticas
-- **Permisos (`RoomPermissionRole`):** `OWNER` (único que puede ejecutar `DeleteRoom`), `ADMIN` (puede editar reparto y marcar pagos), `MEMBER`, `EPHEMERAL_GUEST`.
-- **Rol Operativo en Vivo (`LiveOperationalRole`):** `BUYER` | `CONSULTANT`.
-- **Membresías:** `PERMANENT` vs `EPHEMERAL` (con `access_expires_at`).
-- **Estados de Sala (`RoomState`):** `PENDING`, `ACTIVE`, `CHECKOUT`, `GRACE_PERIOD`, `CLOSED`, `ARCHIVED`.
-- **Estados de Tarjeta (`CardState`):** `PENDING`, `AWAITING_DECISION`, `COMPLETED`, `REJECTED`, `ALTERNATIVE_PROPOSED`, `DELETED`.
+1. **Zero-Knowledge E2EE:** Prohibido manejar o registrar texto plano de salas, tarjetas, montos de liquidación, notas o imágenes en el servidor, logs o pasarelas push; todo contenido privado viaja en `EncryptedEnvelope` con `keyVersion`.
+2. **Enlaces de invitación stateless:** La llave de sala viaja en el fragmento `#` de la URL (RFC 3986) y nunca se envía al servidor.
+3. **Notas y validación de tamaño:** Límite de 200 caracteres con recorte semántico hasta 250 en cliente; validación estricta por `byteLength` en servidor.
+4. **Precedencia `Delete-Wins`:** Resolución de conflictos con cooldown de restauración de 1–2 s (`CONFLICT_DELETE_WINS`, `RESTORE_COOLDOWN_ACTIVE`).
+5. **Reconciliación offline diferencial e idempotencia:** Reconciliación desde `base_sequence_number` (sin sobrescritura ciega) e `idempotency_key` (UUID v4) obligatorio en toda mutación.
+6. **Estados vigentes, membresías y dinero:**
+   - Sala (`RoomState`): `PENDING`, `ACTIVE`, `CHECKOUT`, `CLOSED`, `ARCHIVED` *(nota: los docs también contemplan `GRACE_PERIOD`)*.
+   - Tarjeta (`CardState`): `PENDING`, `AWAITING_DECISION`, `COMPLETED`, `REJECTED`, `ALTERNATIVE_PROPOSED`, `DELETED`.
+   - Membresías: `PERMANENT` vs `EPHEMERAL`.
+   - Montos de liquidación: siempre en unidades mínimas enteras (`Long`, nunca `Float` ni `Double`).
+7. **Auditoría en `Timeline`:** Toda mutación de estado exige su entrada correspondiente en `Timeline`.
 
 ---
 
-## 4. Comandos y CI/CD
+## 5. Flujo de Trabajo y Gobernanza
 
-- **Plataforma objetivo (v1.0–v1.2):** JVM y Android en ejecutores **Linux** (sin pipelines macOS).
-- **Compilar y probar:** `./gradlew check`
-- **Pruebas de dominio:** `./gradlew :shared-domain:jvmTest`
-- **Publicar localmente:** `./gradlew publishToMavenLocal`
-- **Publicación remota:** GitHub Packages al crear un tag SemVer (`v*.*.*`).
+- **Ramas:** `feature/*` → `develop` → `staging` → `main`, siempre mediante Pull Request; nunca hacer commits directos a `main`.
+- **Auditoría humana:** El usuario humano actúa como auditor/orquestador y aprueba los merges finales.
+- **Pruebas y CI:** Cada tarea debe incluir pruebas automatizadas (unitarias y de contrato contra `API_SPEC.md`) ejecutables en Linux (`./gradlew check`). Sin CI de iOS en v1.0–v1.2.
 
 ---
 
-## 5. Documentación de Referencia
+## 6. Protocolo Antes de Editar
 
-- [README.md](./README.md) — Resumen del proyecto, instalación local y consumo remoto.
-- [docs/dise_o_de_arquitectura_del_sistema.md](./docs/dise_o_de_arquitectura_del_sistema.md) — Topología, seguridad E2EE, roles, multimedia y flujo de caja.
-- [docs/especificaci_n_agn_stica_de_api_y_eventos.md](./docs/especificaci_n_agn_stica_de_api_y_eventos.md) — Máquinas de estado, catálogo de comandos y eventos SSE.
-- [docs/esquema_de_persistencia_abstracto_y_flujo_de_datos.md](./docs/esquema_de_persistencia_abstracto_y_flujo_de_datos.md) — Modelo entidad-relación y flujo de escritura/caché.
-- [docs/estrategia_ag_ntica_modularidad_y_pipeline_ci_cd.md](./docs/estrategia_ag_ntica_modularidad_y_pipeline_ci_cd.md) — Topología de 3 repositorios, ramas y *Quality Gates*.
+1. Leer los documentos enlazados que apliquen a la tarea.
+2. Si un cambio altera modelos, contratos o reglas compartidas, proponer primero el cambio en la especificación correspondiente y señalar su impacto en Mobile y Backend.
+3. Usar nombres claros en inglés para código, DTOs y enums (alineados a la spec) y responder explicaciones y PRs en español.
