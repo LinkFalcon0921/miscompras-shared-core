@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   auto-pr-to-develop:
-    name: Create PR to develop if missing
+    name: Create or update PR to develop
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,11 +26,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check existing PR and create if needed
+      - name: Check diff and create or update PR to develop
         env:
-          # Nota: si develop tiene Required Status Checks, configura el secret PROMOTION_TOKEN
-          # (PAT fine-grained o GitHub App con contents:read y pull-requests:write)
-          # para que el PR creado dispare los workflows de CI.
           GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
           HEAD_BRANCH: ${{ github.ref_name }}
         run: |
@@ -41,19 +38,21 @@ jobs:
             exit 0
           fi
 
+          bash .github/scripts/generate-pr-body.sh "develop" "$HEAD_BRANCH" pr_body.md "Usar **Squash and merge**."
+
           EXISTING_PR=$(gh pr list --base develop --head "$HEAD_BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING_PR" ]; then
-            echo "Ya existe el PR #$EXISTING_PR ($HEAD_BRANCH -> develop)."
-            exit 0
-          fi
+            gh pr edit "$EXISTING_PR" --body-file pr_body.md
+            echo "Actualizado PR #$EXISTING_PR ($HEAD_BRANCH -> develop)."
+          else
+            PR_TITLE=$(git log -1 --pretty=%s)
+            if [ -z "$PR_TITLE" ]; then
+              PR_TITLE="chore: $HEAD_BRANCH"
+            fi
 
-          PR_TITLE=$(git log -1 --pretty=%s)
-          if [ -z "$PR_TITLE" ]; then
-            PR_TITLE="chore: $HEAD_BRANCH"
+            gh pr create \
+              --base develop \
+              --head "$HEAD_BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file pr_body.md
           fi
-
-          gh pr create \
-            --base develop \
-            --head "$HEAD_BRANCH" \
-            --title "$PR_TITLE" \
-            --body "PR automático desde \`$HEAD_BRANCH\` hacia \`develop\` (usar **Squash and merge**)."
