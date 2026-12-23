@@ -9,5 +9,5 @@ enum class RoomState {
     CHECKOUT,
     GRACE_PERIOD,
     CLOSED,
-    ARCHIVED
+    ARCHIVED,
 }

@@ -1,0 +1,44 @@
+name: Promote develop to staging
+
+on:
+  push:
+    branches:
+      - develop
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  promote-to-staging:
+    name: Create or update PR develop -> staging
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check diff and create/update PR to staging
+        env:
+          # Nota: si staging tiene Required Status Checks, configura el secret PROMOTION_TOKEN
+          # (PAT fine-grained o GitHub App con contents:write y pull-requests:write)
+          # para que el PR disparado dispare los workflows de CI.
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || github.token }}
+        run: |
+          AHEAD=$(git rev-list --count origin/staging..origin/develop)
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "No hay cambios nuevos en develop respecto a staging."
+            exit 0
+          fi
+
+          EXISTING_PR=$(gh pr list --base staging --head develop --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Ya existe el PR #$EXISTING_PR (develop -> staging)."
+          else
+            gh pr create \
+              --base staging \
+              --head develop \
+              --title "chore(release): promote develop to staging" \
+              --body "PR automático de promoción \`develop\` -> \`staging\` (usar **Merge commit**). La promoción final a \`master\` requiere validación y aprobación manual."
+          fi
