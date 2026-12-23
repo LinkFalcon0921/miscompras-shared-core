@@ -28,8 +28,16 @@ data class OfflineReconcileResult(
     val newSequence: Long,
 )
 
-object ConflictResolver {
+interface ConflictResolver {
     fun resolveCardMutation(
+        cardId: String,
+        targetState: CardState,
+        interveningEvents: List<RoomEventEnvelope>,
+    ): PolicyDecision
+}
+
+class DefaultConflictResolver : ConflictResolver {
+    override fun resolveCardMutation(
         cardId: String,
         targetState: CardState,
         interveningEvents: List<RoomEventEnvelope>,
@@ -52,8 +60,34 @@ object ConflictResolver {
     }
 }
 
-object OfflineReconciler {
+interface OfflineReconciler {
     fun reconcile(
+        room: RoomSummaryDto,
+        actorId: String,
+        baseSequenceNumber: Long,
+        currentSequence: Long,
+        maxSequenceGap: Long,
+        mutations: List<OfflineMutationDto>,
+        interveningEvents: List<RoomEventEnvelope>,
+        processedIdempotencyKeys: Set<String>,
+        currentCardStates: Map<String, CardState>,
+        now: Instant,
+    ): OfflineReconcileResult
+
+    fun canApplyPaymentStatusOffline(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+        idempotencyKey: String,
+        processedIdempotencyKeys: Set<String>,
+        hasPendingPayments: Boolean,
+    ): PolicyDecision
+}
+
+class DefaultOfflineReconciler(
+    private val conflictResolver: ConflictResolver = DefaultConflictResolver(),
+    private val accessPolicy: AccessPolicy = DefaultAccessPolicy(),
+) : OfflineReconciler {
+    override fun reconcile(
         room: RoomSummaryDto,
         actorId: String,
         baseSequenceNumber: Long,
@@ -92,7 +126,7 @@ object OfflineReconciler {
                 conflicts += ApiErrorResponse(ApiErrorCode.ROOM_DELETED_READ_ONLY, "Deleted room is read-only.", false)
                 continue
             }
-            val conflictDecision = ConflictResolver.resolveCardMutation(mutation.cardId, mutation.targetState, interveningEvents)
+            val conflictDecision = conflictResolver.resolveCardMutation(mutation.cardId, mutation.targetState, interveningEvents)
             if (conflictDecision is PolicyDecision.Denied) {
                 conflicts += conflictDecision.toErrorResponse()
                 continue
@@ -119,7 +153,7 @@ object OfflineReconciler {
         )
     }
 
-    fun canApplyPaymentStatusOffline(
+    override fun canApplyPaymentStatusOffline(
         room: RoomSummaryDto,
         member: RoomMemberDto,
         idempotencyKey: String,
@@ -129,6 +163,6 @@ object OfflineReconciler {
         if (idempotencyKey in processedIdempotencyKeys) {
             return PolicyDecision.Allowed
         }
-        return AccessPolicy.canMarkMemberPaid(room, member, hasPendingPayments)
+        return accessPolicy.canMarkMemberPaid(room, member, hasPendingPayments)
     }
 }

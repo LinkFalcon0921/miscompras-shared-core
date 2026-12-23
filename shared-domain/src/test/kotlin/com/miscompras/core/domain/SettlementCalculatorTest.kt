@@ -21,10 +21,12 @@ import io.kotest.property.checkAll
 
 class SettlementCalculatorTest :
     StringSpec({
+        val settlementCalculator: SettlementCalculator = DefaultSettlementCalculator()
+
         "splitEvenly property: sum equals totalAmountMinor, each share >= 0, and (max - min) <= 1" {
             checkAll(Arb.long(1L..1_000_000L), Arb.int(1..20)) { total, count ->
                 val actors = (1..count).map { "actor-$it" }
-                val splits = SettlementCalculator.splitEvenly(total, actors)
+                val splits = settlementCalculator.splitEvenly(total, actors)
                 splits.size shouldBe count
                 splits.sumOf { it.amountMinor } shouldBe total
                 val min = splits.minOf { it.amountMinor }
@@ -35,15 +37,15 @@ class SettlementCalculatorTest :
         }
 
         "validateCheckoutInput and isSettlementBalanced enforce rules" {
-            SettlementCalculator
+            settlementCalculator
                 .validateCheckoutInput(0L, PaymentMethodType.CARD)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.INVALID_PAYMENT_AMOUNT
-            SettlementCalculator
+            settlementCalculator
                 .validateCheckoutInput(1000L, null)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.PAYMENT_METHOD_REQUIRED
-            SettlementCalculator.validateCheckoutInput(1000L, PaymentMethodType.CASH) shouldBe PolicyDecision.Allowed
+            settlementCalculator.validateCheckoutInput(1000L, PaymentMethodType.CASH) shouldBe PolicyDecision.Allowed
 
             val unbalanced =
                 RoomSettlementContent(
@@ -52,7 +54,7 @@ class SettlementCalculatorTest :
                     paidByActorId = "a1",
                     splits = listOf(MemberSplitEntry("a1", true, 400L), MemberSplitEntry("a2", true, 400L)),
                 )
-            SettlementCalculator
+            settlementCalculator
                 .isSettlementBalanced(unbalanced)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.SETTLEMENT_UNBALANCED
@@ -102,7 +104,7 @@ class SettlementCalculatorTest :
                     ),
                 )
 
-            val balance = SettlementCalculator.computeSettlementBalance(settlement, members)
+            val balance = settlementCalculator.computeSettlementBalance(settlement, members)
             balance.includedCount shouldBe 2
             balance.paidCount shouldBe 1
             balance.paidAmountMinor shouldBe 500L

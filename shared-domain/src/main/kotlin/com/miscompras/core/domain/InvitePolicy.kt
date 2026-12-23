@@ -12,8 +12,25 @@ data class InviteExpirationTimestamps(
     val accessExpiresAtUtc: String?,
 )
 
-object InvitePolicy {
-    fun canIssueInvite(room: RoomSummaryDto): PolicyDecision {
+interface InvitePolicy {
+    fun canIssueInvite(room: RoomSummaryDto): PolicyDecision
+
+    fun validateInviteRedemption(
+        invite: InviteAuditDto,
+        isRevoked: Boolean,
+        now: Instant,
+    ): PolicyDecision
+
+    fun computeExpirations(
+        now: Instant,
+        linkDuration: InviteDurationPreset,
+        membershipType: MembershipType,
+        accessDuration: InviteDurationPreset?,
+    ): InviteExpirationTimestamps
+}
+
+class DefaultInvitePolicy : InvitePolicy {
+    override fun canIssueInvite(room: RoomSummaryDto): PolicyDecision {
         if (room.isImmutableRecord) {
             return PolicyDecision.Denied(ApiErrorCode.ROOM_IMMUTABLE_RECORD, "Ephemeral closed room is immutable.")
         }
@@ -23,7 +40,7 @@ object InvitePolicy {
         return PolicyDecision.Allowed
     }
 
-    fun validateInviteRedemption(
+    override fun validateInviteRedemption(
         invite: InviteAuditDto,
         isRevoked: Boolean,
         now: Instant,
@@ -41,7 +58,7 @@ object InvitePolicy {
         return PolicyDecision.Allowed
     }
 
-    fun computeExpirations(
+    override fun computeExpirations(
         now: Instant,
         linkDuration: InviteDurationPreset,
         membershipType: MembershipType,

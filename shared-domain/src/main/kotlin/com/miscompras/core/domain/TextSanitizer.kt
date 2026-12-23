@@ -2,7 +2,17 @@ package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiLimits
 
-object TextSanitizer {
+interface TextSanitizer {
+    fun truncateNotes(
+        notes: String,
+        recommendedLimit: Int = ApiLimits.RECOMMENDED_NOTES_LENGTH,
+        hardLimit: Int = ApiLimits.SEMANTIC_NOTES_MAX_LENGTH,
+    ): String
+
+    fun normalizeTitle(title: String): String
+}
+
+class DefaultTextSanitizer : TextSanitizer {
     private val semanticDelimiters = charArrayOf('.', ',', '\n', ' ')
     private val accentMap =
         mapOf(
@@ -29,10 +39,10 @@ object TextSanitizer {
             'ñ' to 'n',
         )
 
-    fun truncateNotes(
+    override fun truncateNotes(
         notes: String,
-        recommendedLimit: Int = ApiLimits.RECOMMENDED_NOTES_LENGTH,
-        hardLimit: Int = ApiLimits.SEMANTIC_NOTES_MAX_LENGTH,
+        recommendedLimit: Int,
+        hardLimit: Int,
     ): String {
         if (notes.length <= recommendedLimit) return notes
         val windowEnd = minOf(notes.length, hardLimit)
@@ -45,7 +55,7 @@ object TextSanitizer {
         }
     }
 
-    fun normalizeTitle(title: String): String {
+    override fun normalizeTitle(title: String): String {
         val sb = StringBuilder(title.length)
         var lastWasSpace = true
         for (raw in title.trim().lowercase()) {

@@ -10,11 +10,68 @@ import com.miscompras.core.models.UserPreferencesDto
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-object AccessPolicy {
+interface AccessPolicy {
+    fun canEditRoomData(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+    ): PolicyDecision
+
+    fun canDeleteRoom(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+        deleteConditionsMet: Boolean = true,
+    ): PolicyDecision
+
+    fun canViewSettlement(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+    ): PolicyDecision
+
+    fun canEditSettlement(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+    ): PolicyDecision
+
+    fun canMarkMemberPaid(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+        hasPendingPayments: Boolean,
+    ): PolicyDecision
+
+    fun canCloseOrExtendRoom(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+        now: Instant,
+    ): PolicyDecision
+
+    fun canProposeAlternative(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+    ): PolicyDecision
+
+    fun canSendDecisionPing(
+        room: RoomSummaryDto,
+        member: RoomMemberDto,
+    ): PolicyDecision
+
+    fun isMembershipActive(
+        member: RoomMemberDto,
+        now: Instant,
+    ): Boolean
+
+    fun canUploadPersistentMedia(userPrefs: UserPreferencesDto): PolicyDecision
+
+    fun shouldNotifyUser(
+        userPrefs: UserPreferencesDto,
+        roomState: RoomState,
+    ): Boolean
+}
+
+class DefaultAccessPolicy : AccessPolicy {
     private val editBufferBeforeClose = 1.hours
     private val graceWindowAfterClose = 2.hours
 
-    fun canEditRoomData(
+    override fun canEditRoomData(
         room: RoomSummaryDto,
         member: RoomMemberDto,
     ): PolicyDecision {
@@ -30,10 +87,10 @@ object AccessPolicy {
         return PolicyDecision.Allowed
     }
 
-    fun canDeleteRoom(
+    override fun canDeleteRoom(
         room: RoomSummaryDto,
         member: RoomMemberDto,
-        deleteConditionsMet: Boolean = true,
+        deleteConditionsMet: Boolean,
     ): PolicyDecision {
         if (member.permissionRole != RoomPermissionRole.OWNER) {
             return PolicyDecision.Denied(ApiErrorCode.FORBIDDEN_NOT_OWNER, "Only OWNER can delete a room.")
@@ -50,7 +107,7 @@ object AccessPolicy {
         return PolicyDecision.Allowed
     }
 
-    fun canViewSettlement(
+    override fun canViewSettlement(
         room: RoomSummaryDto,
         member: RoomMemberDto,
     ): PolicyDecision =
@@ -60,7 +117,7 @@ object AccessPolicy {
             PolicyDecision.Denied(ApiErrorCode.UNAUTHORIZED, "Actor is not a member of this room.")
         }
 
-    fun canEditSettlement(
+    override fun canEditSettlement(
         room: RoomSummaryDto,
         member: RoomMemberDto,
     ): PolicyDecision {
@@ -76,7 +133,7 @@ object AccessPolicy {
         return PolicyDecision.Allowed
     }
 
-    fun canMarkMemberPaid(
+    override fun canMarkMemberPaid(
         room: RoomSummaryDto,
         member: RoomMemberDto,
         hasPendingPayments: Boolean,
@@ -98,7 +155,7 @@ object AccessPolicy {
         }
     }
 
-    fun canCloseOrExtendRoom(
+    override fun canCloseOrExtendRoom(
         room: RoomSummaryDto,
         member: RoomMemberDto,
         now: Instant,
@@ -126,17 +183,17 @@ object AccessPolicy {
         }
     }
 
-    fun canProposeAlternative(
+    override fun canProposeAlternative(
         room: RoomSummaryDto,
         member: RoomMemberDto,
     ): PolicyDecision = canEditRoomData(room, member)
 
-    fun canSendDecisionPing(
+    override fun canSendDecisionPing(
         room: RoomSummaryDto,
         member: RoomMemberDto,
     ): PolicyDecision = canEditRoomData(room, member)
 
-    fun isMembershipActive(
+    override fun isMembershipActive(
         member: RoomMemberDto,
         now: Instant,
     ): Boolean {
@@ -145,14 +202,14 @@ object AccessPolicy {
         return now < Instant.parse(expiresAtStr)
     }
 
-    fun canUploadPersistentMedia(userPrefs: UserPreferencesDto): PolicyDecision =
+    override fun canUploadPersistentMedia(userPrefs: UserPreferencesDto): PolicyDecision =
         if (userPrefs.cloudMediaBackupEnabled) {
             PolicyDecision.Allowed
         } else {
             PolicyDecision.Denied(ApiErrorCode.CLOUD_BACKUP_DISABLED, "Cloud media backup is disabled.")
         }
 
-    fun shouldNotifyUser(
+    override fun shouldNotifyUser(
         userPrefs: UserPreferencesDto,
         roomState: RoomState,
     ): Boolean {

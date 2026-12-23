@@ -13,6 +13,8 @@ import kotlin.time.Instant
 
 class StateMachineTest :
     StringSpec({
+        val roomStateMachine: RoomStateMachine = DefaultRoomStateMachine()
+        val cardStateMachine: CardStateMachine = DefaultCardStateMachine()
         val env = EncryptedEnvelope(keyVersion = 1, nonce = "n", ciphertext = "c", byteLength = 16)
         val baseRoom =
             RoomSummaryDto(
@@ -27,26 +29,26 @@ class StateMachineTest :
             )
 
         "RoomStateMachine allows valid transitions and rejects invalid ones on common room" {
-            RoomStateMachine.canTransition(baseRoom.copy(state = RoomState.PENDING), RoomState.ACTIVE) shouldBe PolicyDecision.Allowed
-            RoomStateMachine.canTransition(baseRoom, RoomState.CHECKOUT) shouldBe PolicyDecision.Allowed
-            RoomStateMachine.canTransition(baseRoom, RoomState.CLOSED) shouldBe PolicyDecision.Allowed
-            RoomStateMachine.canTransition(baseRoom.copy(state = RoomState.CHECKOUT), RoomState.ACTIVE) shouldBe PolicyDecision.Allowed
-            RoomStateMachine.canTransition(baseRoom.copy(state = RoomState.CHECKOUT), RoomState.CLOSED) shouldBe PolicyDecision.Allowed
-            RoomStateMachine.canTransition(baseRoom.copy(state = RoomState.CLOSED), RoomState.ARCHIVED) shouldBe PolicyDecision.Allowed
+            roomStateMachine.canTransition(baseRoom.copy(state = RoomState.PENDING), RoomState.ACTIVE) shouldBe PolicyDecision.Allowed
+            roomStateMachine.canTransition(baseRoom, RoomState.CHECKOUT) shouldBe PolicyDecision.Allowed
+            roomStateMachine.canTransition(baseRoom, RoomState.CLOSED) shouldBe PolicyDecision.Allowed
+            roomStateMachine.canTransition(baseRoom.copy(state = RoomState.CHECKOUT), RoomState.ACTIVE) shouldBe PolicyDecision.Allowed
+            roomStateMachine.canTransition(baseRoom.copy(state = RoomState.CHECKOUT), RoomState.CLOSED) shouldBe PolicyDecision.Allowed
+            roomStateMachine.canTransition(baseRoom.copy(state = RoomState.CLOSED), RoomState.ARCHIVED) shouldBe PolicyDecision.Allowed
 
-            val invalid = RoomStateMachine.canTransition(baseRoom.copy(state = RoomState.PENDING), RoomState.CLOSED)
+            val invalid = roomStateMachine.canTransition(baseRoom.copy(state = RoomState.PENDING), RoomState.CLOSED)
             invalid.shouldBeInstanceOf<PolicyDecision.Denied>().errorCode shouldBe ApiErrorCode.INVALID_STATE_TRANSITION
         }
 
         "RoomStateMachine blocks closed ephemeral room with ROOM_IMMUTABLE_RECORD and deleted common room with ROOM_DELETED_READ_ONLY" {
             val closedEphemeral = baseRoom.copy(lifecycleMode = RoomLifecycleMode.EPHEMERAL_TTL, state = RoomState.CLOSED)
-            RoomStateMachine
+            roomStateMachine
                 .canTransition(closedEphemeral, RoomState.ARCHIVED)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.ROOM_IMMUTABLE_RECORD
 
             val deletedCommon = baseRoom.copy(deletedAtUtc = "2026-12-23T09:00:00.000Z", deletedByActorId = "owner-1")
-            RoomStateMachine
+            roomStateMachine
                 .canTransition(deletedCommon, RoomState.CHECKOUT)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.ROOM_DELETED_READ_ONLY
@@ -58,17 +60,17 @@ class StateMachineTest :
             val exact = Instant.parse("2026-12-23T08:00:02.000Z")
             val after = Instant.parse("2026-12-23T08:00:02.001Z")
 
-            CardStateMachine
+            cardStateMachine
                 .canTransition(baseRoom, CardState.DELETED, CardState.PENDING, before, cooldown)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.RESTORE_COOLDOWN_ACTIVE
 
-            CardStateMachine.canTransition(baseRoom, CardState.DELETED, CardState.PENDING, exact, cooldown) shouldBe
+            cardStateMachine.canTransition(baseRoom, CardState.DELETED, CardState.PENDING, exact, cooldown) shouldBe
                 PolicyDecision.Allowed
-            CardStateMachine.canTransition(baseRoom, CardState.DELETED, CardState.PENDING, after, cooldown) shouldBe
+            cardStateMachine.canTransition(baseRoom, CardState.DELETED, CardState.PENDING, after, cooldown) shouldBe
                 PolicyDecision.Allowed
 
-            CardStateMachine
+            cardStateMachine
                 .canTransition(baseRoom, CardState.COMPLETED, CardState.PENDING, after)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.INVALID_STATE_TRANSITION

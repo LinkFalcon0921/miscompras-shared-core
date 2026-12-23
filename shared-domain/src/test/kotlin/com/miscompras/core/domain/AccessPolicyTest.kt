@@ -18,6 +18,7 @@ import kotlin.time.Instant
 
 class AccessPolicyTest :
     StringSpec({
+        val accessPolicy: AccessPolicy = DefaultAccessPolicy()
         val env = EncryptedEnvelope(keyVersion = 1, nonce = "n", ciphertext = "c", byteLength = 16)
         val activeCommon =
             RoomSummaryDto(
@@ -48,40 +49,40 @@ class AccessPolicyTest :
         "AccessPolicy blocks edits on closed ephemeral and deleted common rooms, but allows viewing settlement" {
             RoomPermissionRole.entries.forEach { role ->
                 val m = member(role)
-                AccessPolicy
+                accessPolicy
                     .canEditRoomData(closedEphemeral, m)
                     .shouldBeInstanceOf<PolicyDecision.Denied>()
                     .errorCode shouldBe ApiErrorCode.ROOM_IMMUTABLE_RECORD
-                AccessPolicy
+                accessPolicy
                     .canEditRoomData(deletedCommon, m)
                     .shouldBeInstanceOf<PolicyDecision.Denied>()
                     .errorCode shouldBe ApiErrorCode.ROOM_DELETED_READ_ONLY
-                AccessPolicy.canViewSettlement(closedEphemeral, m) shouldBe PolicyDecision.Allowed
-                AccessPolicy.canViewSettlement(deletedCommon, m) shouldBe PolicyDecision.Allowed
+                accessPolicy.canViewSettlement(closedEphemeral, m) shouldBe PolicyDecision.Allowed
+                accessPolicy.canViewSettlement(deletedCommon, m) shouldBe PolicyDecision.Allowed
             }
         }
 
         "AccessPolicy canDeleteRoom requires OWNER and checks conditions" {
-            AccessPolicy
+            accessPolicy
                 .canDeleteRoom(activeCommon, member(RoomPermissionRole.ADMIN))
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.FORBIDDEN_NOT_OWNER
-            AccessPolicy
+            accessPolicy
                 .canDeleteRoom(activeCommon, member(RoomPermissionRole.OWNER), deleteConditionsMet = false)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.ROOM_DELETE_CONDITION_NOT_MET
-            AccessPolicy.canDeleteRoom(activeCommon, member(RoomPermissionRole.OWNER), deleteConditionsMet = true) shouldBe
+            accessPolicy.canDeleteRoom(activeCommon, member(RoomPermissionRole.OWNER), deleteConditionsMet = true) shouldBe
                 PolicyDecision.Allowed
         }
 
         "AccessPolicy canMarkMemberPaid allows OWNER on deleted common room only when hasPendingPayments is true" {
             val owner = member(RoomPermissionRole.OWNER)
-            AccessPolicy.canMarkMemberPaid(deletedCommon, owner, hasPendingPayments = true) shouldBe PolicyDecision.Allowed
-            AccessPolicy
+            accessPolicy.canMarkMemberPaid(deletedCommon, owner, hasPendingPayments = true) shouldBe PolicyDecision.Allowed
+            accessPolicy
                 .canMarkMemberPaid(deletedCommon, owner, hasPendingPayments = false)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.ROOM_DELETED_READ_ONLY
-            AccessPolicy
+            accessPolicy
                 .canMarkMemberPaid(closedEphemeral, owner, hasPendingPayments = true)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.ROOM_IMMUTABLE_RECORD
@@ -89,9 +90,9 @@ class AccessPolicyTest :
 
         "AccessPolicy enforces 1h pre-close and 2h post-close windows, membership expiry, cloud backup, and notifications" {
             val owner = member(RoomPermissionRole.OWNER)
-            AccessPolicy.canCloseOrExtendRoom(activeCommon, owner, Instant.parse("2026-12-23T11:30:00.000Z")) shouldBe
+            accessPolicy.canCloseOrExtendRoom(activeCommon, owner, Instant.parse("2026-12-23T11:30:00.000Z")) shouldBe
                 PolicyDecision.Allowed
-            AccessPolicy
+            accessPolicy
                 .canCloseOrExtendRoom(activeCommon, owner, Instant.parse("2026-12-23T14:01:00.000Z"))
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.INVALID_STATE_TRANSITION
@@ -101,15 +102,15 @@ class AccessPolicyTest :
                     membershipType = MembershipType.EPHEMERAL,
                     accessExpiresAt = "2026-12-23T10:00:00.000Z",
                 )
-            AccessPolicy.isMembershipActive(ephemeralMember, Instant.parse("2026-12-23T09:59:59.000Z")) shouldBe true
-            AccessPolicy.isMembershipActive(ephemeralMember, Instant.parse("2026-12-23T10:00:00.000Z")) shouldBe false
+            accessPolicy.isMembershipActive(ephemeralMember, Instant.parse("2026-12-23T09:59:59.000Z")) shouldBe true
+            accessPolicy.isMembershipActive(ephemeralMember, Instant.parse("2026-12-23T10:00:00.000Z")) shouldBe false
 
             val prefsDisabled = UserPreferencesDto(cloudMediaBackupEnabled = false, notificationsEnabled = true, notifyAfterClose = false)
-            AccessPolicy
+            accessPolicy
                 .canUploadPersistentMedia(prefsDisabled)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.CLOUD_BACKUP_DISABLED
-            AccessPolicy.shouldNotifyUser(prefsDisabled, RoomState.CLOSED) shouldBe false
-            AccessPolicy.shouldNotifyUser(prefsDisabled, RoomState.ACTIVE) shouldBe true
+            accessPolicy.shouldNotifyUser(prefsDisabled, RoomState.CLOSED) shouldBe false
+            accessPolicy.shouldNotifyUser(prefsDisabled, RoomState.ACTIVE) shouldBe true
         }
     })

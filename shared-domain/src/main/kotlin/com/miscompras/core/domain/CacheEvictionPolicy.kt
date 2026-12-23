@@ -9,8 +9,15 @@ data class CachedRoomEntry(
     val hasPendingPayments: Boolean,
 )
 
-object CacheEvictionPolicy {
+interface CacheEvictionPolicy {
     fun selectRoomsToEvict(
+        entries: List<CachedRoomEntry>,
+        maxCachedRooms: Int,
+    ): List<String>
+}
+
+class DefaultCacheEvictionPolicy : CacheEvictionPolicy {
+    override fun selectRoomsToEvict(
         entries: List<CachedRoomEntry>,
         maxCachedRooms: Int,
     ): List<String> {

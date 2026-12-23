@@ -4,10 +4,17 @@ import com.miscompras.core.contracts.ApiErrorCode
 import com.miscompras.core.contracts.ApiLimits
 import com.miscompras.core.models.EncryptedEnvelope
 
-object CardValidator {
+interface CardValidator {
     fun validatePayloadSize(
         envelope: EncryptedEnvelope,
         maxBytes: Int = ApiLimits.MAX_ENCRYPTED_PAYLOAD_BYTES,
+    ): PolicyDecision
+}
+
+class DefaultCardValidator : CardValidator {
+    override fun validatePayloadSize(
+        envelope: EncryptedEnvelope,
+        maxBytes: Int,
     ): PolicyDecision =
         if (envelope.byteLength in 1..maxBytes) {
             PolicyDecision.Allowed

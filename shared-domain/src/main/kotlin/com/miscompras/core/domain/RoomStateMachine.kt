@@ -4,7 +4,14 @@ import com.miscompras.core.contracts.ApiErrorCode
 import com.miscompras.core.models.RoomState
 import com.miscompras.core.models.RoomSummaryDto
 
-object RoomStateMachine {
+interface RoomStateMachine {
+    fun canTransition(
+        room: RoomSummaryDto,
+        targetState: RoomState,
+    ): PolicyDecision
+}
+
+class DefaultRoomStateMachine : RoomStateMachine {
     private val allowedTransitions: Map<RoomState, Set<RoomState>> =
         mapOf(
             RoomState.PENDING to setOf(RoomState.ACTIVE),
@@ -14,7 +21,7 @@ object RoomStateMachine {
             RoomState.ARCHIVED to emptySet(),
         )
 
-    fun canTransition(
+    override fun canTransition(
         room: RoomSummaryDto,
         targetState: RoomState,
     ): PolicyDecision {

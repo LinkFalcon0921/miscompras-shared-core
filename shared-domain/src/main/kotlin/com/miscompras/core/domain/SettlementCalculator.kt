@@ -8,8 +8,27 @@ import com.miscompras.core.models.RoomMemberDto
 import com.miscompras.core.models.RoomSettlementContent
 import com.miscompras.core.models.SettlementBalance
 
-object SettlementCalculator {
+interface SettlementCalculator {
     fun validateCheckoutInput(
+        totalAmountMinor: Long,
+        paymentMethodType: PaymentMethodType?,
+    ): PolicyDecision
+
+    fun splitEvenly(
+        totalAmountMinor: Long,
+        includedActorIds: List<String>,
+    ): List<MemberSplitEntry>
+
+    fun isSettlementBalanced(settlement: RoomSettlementContent): PolicyDecision
+
+    fun computeSettlementBalance(
+        settlement: RoomSettlementContent,
+        members: List<RoomMemberDto>,
+    ): SettlementBalance
+}
+
+class DefaultSettlementCalculator : SettlementCalculator {
+    override fun validateCheckoutInput(
         totalAmountMinor: Long,
         paymentMethodType: PaymentMethodType?,
     ): PolicyDecision {
@@ -28,7 +47,7 @@ object SettlementCalculator {
         return PolicyDecision.Allowed
     }
 
-    fun splitEvenly(
+    override fun splitEvenly(
         totalAmountMinor: Long,
         includedActorIds: List<String>,
     ): List<MemberSplitEntry> {
@@ -49,7 +68,7 @@ object SettlementCalculator {
         }
     }
 
-    fun isSettlementBalanced(settlement: RoomSettlementContent): PolicyDecision {
+    override fun isSettlementBalanced(settlement: RoomSettlementContent): PolicyDecision {
         val includedSum = settlement.splits.filter { it.includedInSplit }.sumOf { it.amountMinor }
         return if (includedSum == settlement.totalAmountMinor) {
             PolicyDecision.Allowed
@@ -61,7 +80,7 @@ object SettlementCalculator {
         }
     }
 
-    fun computeSettlementBalance(
+    override fun computeSettlementBalance(
         settlement: RoomSettlementContent,
         members: List<RoomMemberDto>,
     ): SettlementBalance {

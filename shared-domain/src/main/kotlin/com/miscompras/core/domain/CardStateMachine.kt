@@ -5,7 +5,17 @@ import com.miscompras.core.models.CardState
 import com.miscompras.core.models.RoomSummaryDto
 import kotlin.time.Instant
 
-object CardStateMachine {
+interface CardStateMachine {
+    fun canTransition(
+        room: RoomSummaryDto,
+        currentState: CardState,
+        targetState: CardState,
+        now: Instant,
+        restoreCooldownUntilUtc: String? = null,
+    ): PolicyDecision
+}
+
+class DefaultCardStateMachine : CardStateMachine {
     private val allowedTransitions: Map<CardState, Set<CardState>> =
         mapOf(
             CardState.PENDING to setOf(CardState.AWAITING_DECISION, CardState.COMPLETED, CardState.REJECTED, CardState.DELETED),
@@ -16,12 +26,12 @@ object CardStateMachine {
             CardState.DELETED to setOf(CardState.PENDING),
         )
 
-    fun canTransition(
+    override fun canTransition(
         room: RoomSummaryDto,
         currentState: CardState,
         targetState: CardState,
         now: Instant,
-        restoreCooldownUntilUtc: String? = null,
+        restoreCooldownUntilUtc: String?,
     ): PolicyDecision {
         if (room.isImmutableRecord) {
             return PolicyDecision.Denied(

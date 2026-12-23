@@ -5,21 +5,30 @@ data class ModerationResult(
     val matchedTerms: List<String>,
 )
 
-object ModerationPolicy {
+interface ModerationPolicy {
     fun evaluate(
+        text: String,
+        blockedTerms: Collection<String>,
+    ): ModerationResult
+}
+
+class DefaultModerationPolicy(
+    private val textSanitizer: TextSanitizer = DefaultTextSanitizer(),
+) : ModerationPolicy {
+    override fun evaluate(
         text: String,
         blockedTerms: Collection<String>,
     ): ModerationResult {
         if (text.isBlank() || blockedTerms.isEmpty()) {
             return ModerationResult(isAllowed = true, matchedTerms = emptyList())
         }
-        val normalizedText = TextSanitizer.normalizeTitle(text)
+        val normalizedText = textSanitizer.normalizeTitle(text)
         val matched =
             blockedTerms
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
                 .filter { term ->
-                    val normalizedTerm = TextSanitizer.normalizeTitle(term)
+                    val normalizedTerm = textSanitizer.normalizeTitle(term)
                     normalizedTerm.isNotEmpty() && normalizedText.contains(normalizedTerm)
                 }.distinct()
 

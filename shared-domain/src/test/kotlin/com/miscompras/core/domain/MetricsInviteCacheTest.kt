@@ -1,7 +1,6 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.ApiErrorCode
-import com.miscompras.core.domain.GalleryClassifier.toGalleryGroup
 import com.miscompras.core.models.CardDto
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.EncryptedEnvelope
@@ -21,6 +20,11 @@ import kotlin.time.Instant
 
 class MetricsInviteCacheTest :
     StringSpec({
+        val roomMetrics: RoomMetricsCalculator = DefaultRoomMetricsCalculator()
+        val galleryClassifier: GalleryClassifier = DefaultGalleryClassifier()
+        val invitePolicy: InvitePolicy = DefaultInvitePolicy()
+        val cacheEvictionPolicy: CacheEvictionPolicy = DefaultCacheEvictionPolicy()
+
         val env = EncryptedEnvelope(keyVersion = 1, nonce = "n", ciphertext = "c", byteLength = 16)
         val baseRoom =
             RoomSummaryDto(
@@ -34,7 +38,7 @@ class MetricsInviteCacheTest :
                 createdAt = "2026-12-23T08:00:00.000Z",
             )
 
-        "RoomMetrics and GalleryClassifier compute counts, labels, and groups" {
+        "RoomMetricsCalculator and GalleryClassifier compute counts, labels, and groups" {
             val cards =
                 listOf(
                     CardDto(
@@ -65,19 +69,19 @@ class MetricsInviteCacheTest :
                         updatedAt = "2026-12-23T08:00:00.000Z",
                     ),
                 )
-            val counts = RoomMetrics.computeCounts(cards, mediaCount = 2, memberCount = 3)
+            val counts = roomMetrics.computeCounts(cards, mediaCount = 2, memberCount = 3)
             counts.progressPercent shouldBe 50
-            RoomMetrics.primaryActionLabel(RoomState.PENDING) shouldBe "Iniciar compra"
-            RoomMetrics.primaryActionLabel(RoomState.ACTIVE) shouldBe "Retomar compra"
+            roomMetrics.primaryActionLabel(RoomState.PENDING) shouldBe "Iniciar compra"
+            roomMetrics.primaryActionLabel(RoomState.ACTIVE) shouldBe "Retomar compra"
 
-            MediaKind.ITEM_REFERENCE.toGalleryGroup() shouldBe GalleryMediaGroup.PRODUCTS
-            MediaKind.RECEIPT_TICKET.toGalleryGroup() shouldBe GalleryMediaGroup.RECEIPTS_AND_PROOFS
+            galleryClassifier.classify(MediaKind.ITEM_REFERENCE) shouldBe GalleryMediaGroup.PRODUCTS
+            galleryClassifier.classify(MediaKind.RECEIPT_TICKET) shouldBe GalleryMediaGroup.RECEIPTS_AND_PROOFS
         }
 
         "InvitePolicy validates presets, expiration boundary, revocation, and maxUses" {
             val now = Instant.parse("2026-12-23T08:00:00.000Z")
             val exp =
-                InvitePolicy.computeExpirations(
+                invitePolicy.computeExpirations(
                     now,
                     InviteDurationPreset.TWO_HOURS,
                     MembershipType.EPHEMERAL,
@@ -97,16 +101,16 @@ class MetricsInviteCacheTest :
                     linkExpiresAt = "2026-12-23T10:00:00Z",
                     createdAt = "2026-12-23T08:00:00Z",
                 )
-            InvitePolicy.validateInviteRedemption(audit, isRevoked = false, now = now) shouldBe PolicyDecision.Allowed
-            InvitePolicy
+            invitePolicy.validateInviteRedemption(audit, isRevoked = false, now = now) shouldBe PolicyDecision.Allowed
+            invitePolicy
                 .validateInviteRedemption(audit, isRevoked = true, now = now)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.INVITE_EXPIRED_OR_REVOKED
-            InvitePolicy
+            invitePolicy
                 .validateInviteRedemption(audit, isRevoked = false, now = Instant.parse("2026-12-23T10:00:00Z"))
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.INVITE_EXPIRED_OR_REVOKED
-            InvitePolicy
+            invitePolicy
                 .validateInviteRedemption(audit.copy(usesCount = 2), isRevoked = false, now = now)
                 .shouldBeInstanceOf<PolicyDecision.Denied>()
                 .errorCode shouldBe ApiErrorCode.INVITE_EXPIRED_OR_REVOKED
@@ -118,7 +122,7 @@ class MetricsInviteCacheTest :
             val pendingClosed = CachedRoomEntry(baseRoom.copy(roomId = "pending", state = RoomState.CLOSED), 50L, hasPendingPayments = true)
             val active = CachedRoomEntry(baseRoom.copy(roomId = "active", state = RoomState.ACTIVE), 10L, hasPendingPayments = false)
 
-            CacheEvictionPolicy.selectRoomsToEvict(listOf(settledClosed, pendingClosed, active), maxCachedRooms = 2) shouldBe
+            cacheEvictionPolicy.selectRoomsToEvict(listOf(settledClosed, pendingClosed, active), maxCachedRooms = 2) shouldBe
                 listOf("settled")
         }
     })
