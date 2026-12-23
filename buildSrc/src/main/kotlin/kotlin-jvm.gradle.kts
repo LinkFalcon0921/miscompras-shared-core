@@ -41,16 +41,20 @@ configure<PublishingExtension> {
     publications {
         create<MavenPublication>("maven") {
             from(components["java"])
+            pom {
+                scm {
+                    url.set("https://github.com/linkfalcon0921/miscompras-shared-core")
+                }
+            }
         }
     }
     repositories {
-        mavenLocal()
         maven {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/linkfalcon0921/miscompras-shared-core")
             credentials {
-                username = System.getenv("GITHUB_ACTOR")
-                password = System.getenv("GITHUB_TOKEN")
+                username = System.getenv("GITHUB_ACTOR") ?: findProperty("gpr.user") as String?
+                password = System.getenv("GITHUB_TOKEN") ?: findProperty("gpr.key") as String?
             }
         }
     }
