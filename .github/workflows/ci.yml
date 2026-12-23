@@ -32,11 +32,59 @@ jobs:
             exit 1
           fi
 
+  validate-version-bump:
+    name: Validate SemVer Bump
+    if: github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check version bump when code modules change
+        run: |
+          git fetch origin develop --quiet
+          CHANGED_CODE=$(git diff --name-only origin/develop...HEAD -- shared-models/ shared-contracts/ shared-domain/ buildSrc/)
+          if [ -z "$CHANGED_CODE" ]; then
+            echo "Sin cambios en módulos de código o buildSrc; no se exige bump de versión."
+            exit 0
+          fi
+
+          BASE_VER=$(git show origin/develop:gradle.properties | grep -E '^version=' | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')
+          HEAD_VER=$(grep -E '^version=' gradle.properties | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')
+
+          SEMVER_REGEX='^[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ ! "$HEAD_VER" =~ $SEMVER_REGEX ]]; then
+            echo "ERROR: version='$HEAD_VER' en gradle.properties no cumple el formato estricto MAJOR.MINOR.HOTFIX (ej. 0.1.1)."
+            exit 1
+          fi
+          if [[ ! "$BASE_VER" =~ $SEMVER_REGEX ]]; then
+            echo "ERROR: version base '$BASE_VER' en origin/develop no cumple SemVer."
+            exit 1
+          fi
+
+          semver_gt() {
+            local IFS=.
+            local -a a=($1) b=($2)
+            for i in 0 1 2; do
+              if (( 10#${a[i]} > 10#${b[i]} )); then return 0; fi
+              if (( 10#${a[i]} < 10#${b[i]} )); then return 1; fi
+            done
+            return 1
+          }
+
+          if ! semver_gt "$HEAD_VER" "$BASE_VER"; then
+            echo "ERROR: Se detectaron cambios en código/buildSrc pero 'version' en gradle.properties ($HEAD_VER) no supera a develop ($BASE_VER)."
+            echo "Incrementa MAJOR.MINOR.HOTFIX en gradle.properties y documenta el cambio en CHANGELOG.md."
+            exit 1
+          fi
+
+          echo "OK: SemVer bump válido ($BASE_VER -> $HEAD_VER)."
+
   build-and-test:
     name: Lint, Test & Coverage (Linux)
     # Corre únicamente en PRs hacia develop para ahorrar minutos en staging y master.
-    # Si algún día el repo adopta GitHub Environments que alteren configuración o tests
-    # en promoción, amplía esta condición (p. ej. || vars.RUN_ENV_TESTS == 'true').
     if: github.base_ref == 'develop'
     runs-on: ubuntu-latest
     steps:

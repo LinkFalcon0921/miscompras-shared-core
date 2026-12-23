@@ -57,10 +57,22 @@ Consulta estos documentos antes de programar según la pregunta que necesites re
 
 ## 5. Flujo de Trabajo y Gobernanza
 
-- **Ramas:** `<rama-trabajo>` (cualquier rama distinta de `develop`/`staging`/`master`) → `develop` (merge **Squash**) → `staging` (merge **Merge commit**) → `master` (merge **Merge commit**), siempre mediante Pull Request; nunca hacer commits directos a ramas protegidas.
-- **Automatización de PRs:** `auto-pr-to-develop.yml`, `promote-to-staging.yml` y `promote-to-master.yml` crean los PRs automáticamente usando `PROMOTION_TOKEN` (con fallback a `GITHUB_TOKEN`).
+- **Ramas y commits:** `<rama-trabajo>` (cualquier rama distinta de `develop`/`staging`/`master`) → `develop` (merge **Squash**) → `staging` (merge **Merge commit**) → `master` (merge **Merge commit**), siempre mediante Pull Request; nunca hacer commits directos a ramas protegidas. Usa **Conventional Commits** (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`, `ci:`) para mantener limpios los resúmenes de PR, [CHANGELOG.md](./CHANGELOG.md) y GitHub Releases.
+- **Automatización de PRs:** `auto-pr-to-develop.yml`, `promote-to-staging.yml` y `promote-to-master.yml` crean y actualizan automáticamente la descripción de los PRs mediante `.github/scripts/generate-pr-body.sh` usando `PROMOTION_TOKEN` (con fallback a `GITHUB_TOKEN`).
+- **Checklist de release:** antes de promover a `master`, actualizar [CHANGELOG.md](./CHANGELOG.md) moviendo `[Unreleased]` a `[X.Y.Z]` y luego dejar que `auto-tag-on-merge.yml` cree (o empujar manualmente) el tag `vX.Y.Z` desde `master`.
 - **Auditoría humana:** El usuario humano actúa como auditor/orquestador y aprueba los merges finales.
-- **Pruebas y CI:** Cada tarea debe incluir pruebas automatizadas (unitarias y de contrato contra `API_SPEC.md`) ejecutables en Linux (`./gradlew ktlintCheck check koverVerify`; `check` incluye `checkKotlinAbi`). En `ci.yml`, `validate-branch-flow` corre en todos los PRs y `build-and-test` corre únicamente cuando la base es `develop`. Versión inicial `0.1.0` publicada vía tags `v*.*.*` desde `master` (`.github/workflows/publish.yml`). Sin CI de iOS en v1.0–v1.2.
+- **Pruebas y CI:** Cada tarea debe incluir pruebas automatizadas (unitarias y de contrato contra `API_SPEC.md`) ejecutables en Linux (`./gradlew ktlintCheck check koverVerify`; `check` incluye `checkKotlinAbi`). En `ci.yml`, `validate-branch-flow` corre en todos los PRs, y `validate-version-bump` + `build-and-test` corren únicamente cuando la base es `develop`. Versión inicial `0.1.0` publicada en GitHub Packages + GitHub Releases vía tags `v*.*.*` desde `master` (`.github/workflows/publish.yml`). Sin CI de iOS en v1.0–v1.2.
+
+### Regla Obligatoria de Versionado (`MAJOR.MINOR.HOTFIX`)
+
+> [!IMPORTANT]
+> **Regla obligatoria para todo agente de IA y colaborador:** cada cambio de código aplicado a `:shared-models`, `:shared-contracts`, `:shared-domain` o `buildSrc` **DEBE** incrementar `version` en [gradle.properties](./gradle.properties) (formato estricto `MAJOR.MINOR.HOTFIX`) y documentar el cambio en [CHANGELOG.md](./CHANGELOG.md) dentro del **mismo commit/PR**.
+
+- **`MAJOR` (`X.0.0`):** cambio incompatible en API/ABI, contratos o frontera E2EE.
+- **`MINOR` (`x.Y.0`):** nueva funcionalidad retrocompatible.
+- **`HOTFIX` (`x.y.Z`):** corrección de errores, parches internos o ajustes sin cambio de contrato público.
+
+Ningún PR con cambios de código podrá aprobarse ni mergearse si `version` en [gradle.properties](./gradle.properties) no supera numéricamente la versión de la rama base (`develop`) y del último tag publicado.
 
 ---
 

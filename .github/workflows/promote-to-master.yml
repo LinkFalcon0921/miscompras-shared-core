@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   promote-to-master:
-    name: Create PR staging -> master
+    name: Create or update PR staging -> master
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,11 +23,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check diff and create PR to master
+      - name: Check diff and create or update PR to master
         env:
-          # Nota: si master tiene Required Status Checks, configura el secret PROMOTION_TOKEN
-          # (PAT fine-grained o GitHub App con contents:read y pull-requests:write)
-          # para que el PR creado dispare los workflows de CI.
           GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           AHEAD=$(git rev-list --count origin/master..origin/staging)
@@ -36,13 +33,16 @@ jobs:
             exit 0
           fi
 
+          bash .github/scripts/generate-pr-body.sh "master" "staging" pr_body.md "Usar **Merge commit**. Tras aprobar y fusionar, actualiza \`CHANGELOG.md\` y crea el tag \`v*.*.*\` en \`master\` para disparar \`publish.yml\`."
+
           EXISTING_PR=$(gh pr list --base master --head staging --state open --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING_PR" ]; then
-            echo "Ya existe el PR #$EXISTING_PR (staging -> master)."
+            gh pr edit "$EXISTING_PR" --body-file pr_body.md
+            echo "Actualizado PR #$EXISTING_PR (staging -> master)."
           else
             gh pr create \
               --base master \
               --head staging \
               --title "chore(release): promote staging to master" \
-              --body "PR automático de promoción \`staging\` -> \`master\` (usar **Merge commit**). Tras aprobar y fusionar, crea el tag \`v*.*.*\` en \`master\` para disparar \`publish.yml\`."
+              --body-file pr_body.md
           fi
