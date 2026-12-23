@@ -1,0 +1,58 @@
+name: Auto PR to develop
+
+on:
+  push:
+    branches-ignore:
+      - develop
+      - staging
+      - master
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: auto-pr-develop-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  auto-pr-to-develop:
+    name: Create or update PR to develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check diff and create or update PR to develop
+        env:
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
+          HEAD_BRANCH: ${{ github.ref_name }}
+        run: |
+          git fetch origin develop
+          AHEAD=$(git rev-list --count "origin/develop..HEAD")
+          if [ "$AHEAD" -eq 0 ]; then
+            echo "No hay commits nuevos en $HEAD_BRANCH respecto a develop."
+            exit 0
+          fi
+
+          bash .github/scripts/generate-pr-body.sh "develop" "$HEAD_BRANCH" pr_body.md "Usar **Squash and merge**."
+
+          EXISTING_PR=$(gh pr list --base develop --head "$HEAD_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body-file pr_body.md
+            echo "Actualizado PR #$EXISTING_PR ($HEAD_BRANCH -> develop)."
+          else
+            PR_TITLE=$(git log -1 --pretty=%s)
+            if [ -z "$PR_TITLE" ]; then
+              PR_TITLE="chore: $HEAD_BRANCH"
+            fi
+
+            gh pr create \
+              --base develop \
+              --head "$HEAD_BRANCH" \
+              --title "$PR_TITLE" \
+              --body-file pr_body.md
+          fi

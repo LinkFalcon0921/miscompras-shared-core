@@ -6,7 +6,7 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 concurrency:
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   publish:
-    name: Verify & Publish SemVer Release (Linux)
+    name: Verify, Publish & Create Release (Linux)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -54,3 +54,25 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew ktlintCheck check koverVerify checkKotlinAbi -Pversion="${{ steps.semver.outputs.version }}" publish
+
+      - name: Create GitHub Release if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.semver.outputs.version }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "El release ${GITHUB_REF_NAME} ya existe."
+            exit 0
+          fi
+
+          cat <<EOF > release_notes.md
+          ### Coordenadas Maven publicadas (GitHub Packages)
+          - \`com.miscompras.core:shared-models:${VERSION}\`
+          - \`com.miscompras.core:shared-contracts:${VERSION}\`
+          - \`com.miscompras.core:shared-domain:${VERSION}\`
+          EOF
+
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --notes-file release_notes.md

@@ -53,9 +53,9 @@ flowchart TB
 
 ## 3. Estrategia de Ramas y Gobernanza (PR-Only)
 
-* Ramas de trabajo: `feature/*`, `fix/*`, `docs/*`, `chore/*` creadas desde `develop`.
-* Ramas protegidas: `develop` (integración), `staging` (beta de 4 usuarios) y `master` (producción).
-* **Cero Desecho:** Prohibidos los *commits* directos a ramas protegidas; todo entra por Pull Request con CI en verde (`ktlintCheck`, `check`, `koverVerify`, `checkKotlinAbi`) y aprobación del Auditor Humano. Publicación SemVer (`v*.*.*`) desde `master` vía `.github/workflows/publish.yml`.
+* Ramas de trabajo: cualquier rama distinta de `develop`, `staging` y `master` (ej. `feature/*`, `fix/*`, `docs/*`, `chore/*`) creada desde `develop`. `auto-pr-to-develop.yml` abre el PR hacia `develop` automáticamente tras cada `push`.
+* Ramas protegidas: `develop` (integración, merge **Squash**), `staging` (beta de 4 usuarios, merge **Merge commit**) y `master` (producción, merge **Merge commit**). `promote-to-staging.yml` y `promote-to-master.yml` abren los PRs de promoción automáticamente.
+* **Cero Desecho y ahorro de minutos:** Prohibidos los *commits* directos a ramas protegidas; `validate-branch-flow` se exige en todos los PRs y `build-and-test` (`./gradlew ktlintCheck check koverVerify`) corre únicamente cuando la base es `develop` (sin repetir builds en `staging`/`master`). Publicación SemVer (`v*.*.*`) exclusiva desde `master` vía `.github/workflows/publish.yml`.
 
 ---
 

@@ -1,0 +1,98 @@
+name: Prepare Release Tag on PR to master
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: prepare-release-tag-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-release-tag:
+    name: Validate & Reserve Release Tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag availability and reserve label
+        env:
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          VERSION=$(grep -E '^version=' gradle.properties | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: version='$VERSION' en gradle.properties no cumple MAJOR.MINOR.HOTFIX."
+            exit 1
+          fi
+          TAG="v${VERSION}"
+          LABEL="release:${TAG}"
+
+          if [ -n "$(git ls-remote --tags origin "refs/tags/${TAG}")" ]; then
+            echo "ERROR: El tag ${TAG} ya existe en origin. Incrementa gradle.properties."
+            exit 1
+          fi
+
+          LATEST_TAG=$(git ls-remote --tags origin "refs/tags/v*" \
+            | awk '{print $2}' \
+            | sed 's#refs/tags/##' \
+            | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sort -V \
+            | tail -n1 || true)
+
+          if [ -n "$LATEST_TAG" ]; then
+            LATEST_VER="${LATEST_TAG#v}"
+            semver_gt() {
+              local IFS=.
+              local -a a=($1) b=($2)
+              for i in 0 1 2; do
+                if (( 10#${a[i]} > 10#${b[i]} )); then return 0; fi
+                if (( 10#${a[i]} < 10#${b[i]} )); then return 1; fi
+              done
+              return 1
+            }
+            if ! semver_gt "$VERSION" "$LATEST_VER"; then
+              echo "ERROR: La versión $VERSION debe ser estrictamente mayor que el último tag publicado ($LATEST_TAG)."
+              exit 1
+            fi
+          fi
+
+          # Crear etiqueta si no existe
+          gh label create "$LABEL" --color "0E8A16" --description "Release tag $TAG" --force >/dev/null
+
+          # Remover etiquetas release:v* obsoletas del PR
+          OLD_LABELS=$(gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name' | grep -E '^release:v' | grep -vxF "$LABEL" || true)
+          for old in $OLD_LABELS; do
+            gh pr edit "$PR_NUMBER" --remove-label "$old" || true
+          done
+
+          gh pr edit "$PR_NUMBER" --add-label "$LABEL"
+
+          MARKER="<!-- release-tag-reservation -->"
+          BODY=$(cat <<EOF
+          ${MARKER}
+          ### Tag de Release reservado: \`${TAG}\`
+          - **Versión en \`gradle.properties\`:** \`${VERSION}\`
+          - **Último tag publicado:** \`${LATEST_TAG:-ninguno}\`
+          - Al aprobar y fusionar este PR en \`master\`, \`auto-tag-on-merge.yml\` creará el tag \`${TAG}\` y disparará \`publish.yml\`.
+          EOF
+          )
+
+          EXISTING_COMMENT_ID=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n1 || true)
+          if [ -n "$EXISTING_COMMENT_ID" ]; then
+            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/${EXISTING_COMMENT_ID}" -f body="$BODY" >/dev/null
+          else
+            gh pr comment "$PR_NUMBER" --body "$BODY"
+          fi

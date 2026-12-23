@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to `miscompras-shared-core` are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-23
+
+### Added
+- **`:shared-models` (`com.miscompras.core:shared-models`):**
+  - `CoreJson` and `createCoreJson()` factory (`ignoreUnknownKeys = true`, `encodeDefaults = true`, `classDiscriminator = "event_type"`).
+  - Pure E2EE boundary models (`EncryptedEnvelope`, `MediaRef`), decrypted private payloads (`RoomMetadataContent`, `CardContent`, `DecisionPingReplyContent`, `PaymentMethodDescriptor`, `MemberSplitEntry`, `RoomSettlementContent`), enums, and operational DTOs (`RoomSummaryDto`, `RoomMemberDto`, `CardDto`, `TimelineEntryDto`, `InviteAuditDto`, `OwnUserProfileDto`, `UserPreferencesDto`, `SettlementBalance`, `BootstrapConfigDto`, `FeatureFlagsConfig`).
+  - `InviteDurationPreset` as `@Serializable @JvmRecord data class` wrapping `kotlin.time.Duration` (with `TWO_HOURS`, `FOUR_HOURS`, `TWENTY_FOUR_HOURS`, `THREE_DAYS`).
+  - Bifurcated room lifecycle model (`RoomLifecycleMode.isEphemeral`, `RoomSummaryDto.isImmutableRecord`, `RoomSummaryDto.isDeleted` tombstone).
+- **`:shared-contracts` (`com.miscompras.core:shared-contracts`):**
+  - Wire constants (`ApiHeaders`, `ApiLimits`, `ApiRoutes`), standardized errors (`ApiErrorCode`, `ApiErrorResponse`), data-only `PushDataPayload`, 27 `Request`/`Response` pairs, and polymorphic `RoomEvent` (25 SSE subtypes inside `RoomEventEnvelope`).
+  - Domain contracts package (`com.miscompras.core.contracts.domain`) with exhaustive `PolicyDecision` and all 13 behavioral interfaces (`RoomStateMachine`, `CardStateMachine`, `TextSanitizer`, `CardValidator`, `ModerationPolicy`, `AccessPolicy`, `ConflictResolver`, `OfflineReconciler`, `SettlementCalculator`, `RoomMetricsCalculator`, `GalleryClassifier`, `InvitePolicy`, `CacheEvictionPolicy`).
+- **`:shared-domain` (`com.miscompras.core:shared-domain`):**
+  - SOLID `Default*` implementations with constructor dependency injection for state machines, Delete-Wins conflict resolution, differential offline reconciliation, integer `Long` cent settlement calculations, semantic note truncation (200/250 chars), moderation, invite expiration, metrics, and LRU cache eviction.
+- **Quality & Release Tooling:**
+  - Kotest + `kotest-property` + MockK test suites, ktlint formatting/checks, Kover coverage verification (`koverVerify`), Kotlin `abiValidation` (`checkKotlinAbi`), and automated GitHub Packages publishing via `.github/workflows/publish.yml`.
+
+[Unreleased]: https://github.com/LinkFalcon0921/miscompras-shared-core/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/LinkFalcon0921/miscompras-shared-core/releases/tag/v0.1.0

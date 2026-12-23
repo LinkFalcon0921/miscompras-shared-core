@@ -6,8 +6,12 @@ on:
       - develop
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
+
+concurrency:
+  group: promote-to-staging
+  cancel-in-progress: true
 
 jobs:
   promote-to-staging:
@@ -19,12 +23,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check diff and create/update PR to staging
+      - name: Check diff and create or update PR to staging
         env:
-          # Nota: si staging tiene Required Status Checks, configura el secret PROMOTION_TOKEN
-          # (PAT fine-grained o GitHub App con contents:write y pull-requests:write)
-          # para que el PR disparado dispare los workflows de CI.
-          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           AHEAD=$(git rev-list --count origin/staging..origin/develop)
           if [ "$AHEAD" -eq 0 ]; then
@@ -32,13 +33,16 @@ jobs:
             exit 0
           fi
 
+          bash .github/scripts/generate-pr-body.sh "staging" "develop" pr_body.md "Usar **Merge commit**. La promoción final a \`master\` requiere validación y aprobación manual."
+
           EXISTING_PR=$(gh pr list --base staging --head develop --state open --json number --jq '.[0].number // empty')
           if [ -n "$EXISTING_PR" ]; then
-            echo "Ya existe el PR #$EXISTING_PR (develop -> staging)."
+            gh pr edit "$EXISTING_PR" --body-file pr_body.md
+            echo "Actualizado PR #$EXISTING_PR (develop -> staging)."
           else
             gh pr create \
               --base staging \
               --head develop \
               --title "chore(release): promote develop to staging" \
-              --body "PR automático de promoción \`develop\` -> \`staging\` (usar **Merge commit**). La promoción final a \`master\` requiere validación y aprobación manual."
+              --body-file pr_body.md
           fi
