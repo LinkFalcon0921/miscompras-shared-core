@@ -1,4 +1,4 @@
-name: CI
+name: CI (Pull Request)
 
 on:
   pull_request:
@@ -6,38 +6,33 @@ on:
       - develop
       - staging
       - master
-      - main
-  push:
-    branches:
-      - develop
-      - staging
-      - master
-      - main
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   validate-branch-flow:
     name: Validate Branch Flow
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Enforce PR branch flow
+      - name: Validate allowed branch transitions
         run: |
-          HEAD_REF="${{ github.head_ref }}"
-          BASE_REF="${{ github.base_ref }}"
-          echo "PR: $HEAD_REF -> $BASE_REF"
-          if [[ "$BASE_REF" == "develop" && "$HEAD_REF" =~ ^(feature|fix|docs|chore)/.+ ]]; then
-            exit 0
-          elif [[ "$BASE_REF" == "staging" && "$HEAD_REF" == "develop" ]]; then
-            exit 0
-          elif [[ ( "$BASE_REF" == "master" || "$BASE_REF" == "main" ) && "$HEAD_REF" == "staging" ]]; then
-            exit 0
+          BASE="${{ github.base_ref }}"
+          HEAD="${{ github.head_ref }}"
+          if [[ "$BASE" == "develop" && "$HEAD" == feature/* ]]; then
+            echo "OK: $HEAD -> $BASE"
+          elif [[ "$BASE" == "staging" && "$HEAD" == "develop" ]]; then
+            echo "OK: $HEAD -> $BASE"
+          elif [[ "$BASE" == "master" && "$HEAD" == "staging" ]]; then
+            echo "OK: $HEAD -> $BASE"
           else
-            echo "Invalid branch flow: $HEAD_REF -> $BASE_REF"
+            echo "Transición no permitida: $HEAD -> $BASE"
             exit 1
           fi
 
   build-and-test:
-    name: Build, Lint, Test & Publish Local (Linux)
+    name: Lint, Test & Coverage (Linux)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -52,5 +47,5 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run ktlint, checks, Kover XML and publishToMavenLocal
-        run: ./gradlew ktlintCheck check koverXmlReport publishToMavenLocal
+      - name: Verify formatting, tests and coverage
+        run: ./gradlew ktlintCheck check koverXmlReport
