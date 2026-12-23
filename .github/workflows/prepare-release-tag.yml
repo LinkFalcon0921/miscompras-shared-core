@@ -41,6 +41,12 @@ jobs:
           LABEL="release:${TAG}"
 
           if [ -n "$(git ls-remote --tags origin "refs/tags/${TAG}")" ]; then
+            git fetch origin master --quiet
+            CHANGED_CODE=$(git diff --name-only origin/master...HEAD -- shared-models/ shared-contracts/ shared-domain/ buildSrc/)
+            if [ -z "$CHANGED_CODE" ]; then
+              echo "El tag ${TAG} ya existe en origin y no hay cambios en módulos de código/buildSrc; este PR de CI/docs no creará un nuevo tag."
+              exit 0
+            fi
             echo "ERROR: El tag ${TAG} ya existe en origin. Incrementa gradle.properties."
             exit 1
           fi
