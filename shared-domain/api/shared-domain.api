@@ -1,0 +1,87 @@
+public final class com/miscompras/core/domain/DefaultAccessPolicy : com/miscompras/core/contracts/domain/AccessPolicy {
+	public fun <init> ()V
+	public fun canCloseOrExtendRoom (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;Lkotlin/time/Instant;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canDeleteRoom (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;Z)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canEditRoomData (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canEditSettlement (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canMarkMemberPaid (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;Z)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canProposeAlternative (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canSendDecisionPing (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canUploadPersistentMedia (Lcom/miscompras/core/models/UserPreferencesDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canViewSettlement (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun isMembershipActive (Lcom/miscompras/core/models/RoomMemberDto;Lkotlin/time/Instant;)Z
+	public fun shouldNotifyUser (Lcom/miscompras/core/models/UserPreferencesDto;Lcom/miscompras/core/models/RoomState;)Z
+}
+
+public final class com/miscompras/core/domain/DefaultCacheEvictionPolicy : com/miscompras/core/contracts/domain/CacheEvictionPolicy {
+	public fun <init> ()V
+	public fun selectRoomsToEvict (Ljava/util/List;I)Ljava/util/List;
+}
+
+public final class com/miscompras/core/domain/DefaultCardStateMachine : com/miscompras/core/contracts/domain/CardStateMachine {
+	public fun <init> ()V
+	public fun canTransition (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/CardState;Lcom/miscompras/core/models/CardState;Lkotlin/time/Instant;Ljava/lang/String;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/domain/DefaultCardValidator : com/miscompras/core/contracts/domain/CardValidator {
+	public fun <init> ()V
+	public fun validatePayloadSize (Lcom/miscompras/core/models/EncryptedEnvelope;I)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/domain/DefaultConflictResolver : com/miscompras/core/contracts/domain/ConflictResolver {
+	public fun <init> ()V
+	public fun resolveCardMutation (Ljava/lang/String;Lcom/miscompras/core/models/CardState;Ljava/util/List;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/domain/DefaultGalleryClassifier : com/miscompras/core/contracts/domain/GalleryClassifier {
+	public fun <init> ()V
+	public fun classify (Lcom/miscompras/core/models/MediaKind;)Lcom/miscompras/core/models/GalleryMediaGroup;
+}
+
+public final class com/miscompras/core/domain/DefaultInvitePolicy : com/miscompras/core/contracts/domain/InvitePolicy {
+	public fun <init> ()V
+	public fun canIssueInvite (Lcom/miscompras/core/models/RoomSummaryDto;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun computeExpirations (Lkotlin/time/Instant;Lcom/miscompras/core/models/InviteDurationPreset;Lcom/miscompras/core/models/MembershipType;Lcom/miscompras/core/models/InviteDurationPreset;)Lcom/miscompras/core/contracts/domain/InviteExpirationTimestamps;
+	public fun validateInviteRedemption (Lcom/miscompras/core/models/InviteAuditDto;ZLkotlin/time/Instant;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/domain/DefaultModerationPolicy : com/miscompras/core/contracts/domain/ModerationPolicy {
+	public fun <init> ()V
+	public fun <init> (Lcom/miscompras/core/contracts/domain/TextSanitizer;)V
+	public synthetic fun <init> (Lcom/miscompras/core/contracts/domain/TextSanitizer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun evaluate (Ljava/lang/String;Ljava/util/Collection;)Lcom/miscompras/core/contracts/domain/ModerationResult;
+}
+
+public final class com/miscompras/core/domain/DefaultOfflineReconciler : com/miscompras/core/contracts/domain/OfflineReconciler {
+	public fun <init> ()V
+	public fun <init> (Lcom/miscompras/core/contracts/domain/ConflictResolver;Lcom/miscompras/core/contracts/domain/AccessPolicy;)V
+	public synthetic fun <init> (Lcom/miscompras/core/contracts/domain/ConflictResolver;Lcom/miscompras/core/contracts/domain/AccessPolicy;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun canApplyPaymentStatusOffline (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomMemberDto;Ljava/lang/String;Ljava/util/Set;Z)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun reconcile (Lcom/miscompras/core/models/RoomSummaryDto;Ljava/lang/String;JJJLjava/util/List;Ljava/util/List;Ljava/util/Set;Ljava/util/Map;Lkotlin/time/Instant;)Lcom/miscompras/core/contracts/domain/OfflineReconcileResult;
+}
+
+public final class com/miscompras/core/domain/DefaultRoomMetricsCalculator : com/miscompras/core/contracts/domain/RoomMetricsCalculator {
+	public fun <init> ()V
+	public fun computeCounts (Ljava/util/List;II)Lcom/miscompras/core/models/RoomCounts;
+	public fun primaryActionLabel (Lcom/miscompras/core/models/RoomState;)Ljava/lang/String;
+}
+
+public final class com/miscompras/core/domain/DefaultRoomStateMachine : com/miscompras/core/contracts/domain/RoomStateMachine {
+	public fun <init> ()V
+	public fun canTransition (Lcom/miscompras/core/models/RoomSummaryDto;Lcom/miscompras/core/models/RoomState;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/domain/DefaultSettlementCalculator : com/miscompras/core/contracts/domain/SettlementCalculator {
+	public fun <init> ()V
+	public fun computeSettlementBalance (Lcom/miscompras/core/models/RoomSettlementContent;Ljava/util/List;)Lcom/miscompras/core/models/SettlementBalance;
+	public fun isSettlementBalanced (Lcom/miscompras/core/models/RoomSettlementContent;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun splitEvenly (JLjava/util/List;)Ljava/util/List;
+	public fun validateCheckoutInput (JLcom/miscompras/core/models/PaymentMethodType;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/domain/DefaultTextSanitizer : com/miscompras/core/contracts/domain/TextSanitizer {
+	public fun <init> ()V
+	public fun normalizeTitle (Ljava/lang/String;)Ljava/lang/String;
+	public fun truncateNotes (Ljava/lang/String;II)Ljava/lang/String;
+}
+
