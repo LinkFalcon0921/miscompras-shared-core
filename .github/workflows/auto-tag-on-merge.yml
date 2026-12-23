@@ -1,0 +1,50 @@
+name: Auto Tag on Merge to master
+
+on:
+  pull_request:
+    branches:
+      - master
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-tag-master
+  cancel-in-progress: false
+
+jobs:
+  auto-tag:
+    name: Create & Push Release Tag
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout merged commit on master
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          # Se requiere PROMOTION_TOKEN (PAT / GitHub App) en lugar de GITHUB_TOKEN
+          # para que el push del tag dispare el workflow publish.yml automáticamente.
+          token: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Create and push annotated SemVer tag
+        run: |
+          VERSION=$(grep -E '^version=' gradle.properties | head -n1 | cut -d'=' -f2 | tr -d '[:space:]')
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "ERROR: version='$VERSION' en gradle.properties no cumple MAJOR.MINOR.HOTFIX."
+            exit 1
+          fi
+          TAG="v${VERSION}"
+
+          if [ -n "$(git ls-remote --tags origin "refs/tags/${TAG}")" ]; then
+            echo "El tag ${TAG} ya existe en origin; nada que hacer."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "refs/tags/${TAG}"
+          echo "Tag ${TAG} creado y enviado a origin."
