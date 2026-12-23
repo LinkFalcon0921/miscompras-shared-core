@@ -6,7 +6,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":shared-models"))
+    api(project(":shared-models"))
     implementation(libs.kotlinxSerializationJson)
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.mockk)
