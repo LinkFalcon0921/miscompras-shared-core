@@ -55,7 +55,7 @@ Consulta estos documentos antes de programar según la pregunta que necesites re
 
 ## 5. Flujo de Trabajo y Gobernanza
 
-- **Ramas:** `feature/*` → `develop` → `staging` → `main`, siempre mediante Pull Request; nunca hacer commits directos a `main`.
+- **Ramas:** `feature/*` → `develop` → `staging` → `master`, siempre mediante Pull Request; nunca hacer commits directos a `master`.
 - **Auditoría humana:** El usuario humano actúa como auditor/orquestador y aprueba los merges finales.
 - **Pruebas y CI:** Cada tarea debe incluir pruebas automatizadas (unitarias y de contrato contra `API_SPEC.md`) ejecutables en Linux (`./gradlew check`). Sin CI de iOS en v1.0–v1.2.
 
