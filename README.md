@@ -34,43 +34,51 @@ Es consumida simultáneamente por el servidor (**Backend / Ktor JVM**) y la apli
 * **Kotlin:** `2.5.0` (JVM-only) · **Java:** `21` · **Serialización:** `kotlinx-serialization-json` `1.13.0`
 * **Calidad:** `ktlint` `15.0.1`, Kotest `6.2.7`, MockK `1.14.13`, Kover `0.9.11` (`koverVerify`), Kotlin `abiValidation` (`checkKotlinAbi`).
 * **Workflows (Linux):**
-  * `ci.yml`: Valida flujo de ramas (`feature/* -> develop -> staging -> master`) y ejecuta `./gradlew ktlintCheck check koverXmlReport koverVerify checkKotlinAbi`.
-  * `publish.yml`: Al hacer push de un tag SemVer (`v*.*.*`) sobre un commit de `master`, ejecuta verificación completa y publica en **GitHub Packages**.
+  * `auto-pr-to-develop.yml`: Al hacer `push` a cualquier rama de trabajo (`branches-ignore: [develop, staging, master, main]`), abre automáticamente un PR hacia `develop` si no existe.
+  * `ci.yml`: En PRs hacia `develop`, `staging` y `master`, ejecuta `validate-branch-flow` siempre y `build-and-test` (`./gradlew ktlintCheck check koverVerify`) **únicamente** cuando la base es `develop` (sin repetir builds redundantes en `staging`/`master`).
+  * `promote-to-staging.yml`: Al recibir `push` en `develop`, abre automáticamente el PR `develop` → `staging` si hay commits nuevos.
+  * `promote-to-master.yml`: Al recibir `push` en `staging`, abre automáticamente el PR `staging` → `master` si hay commits nuevos.
+  * `publish.yml`: Al hacer push de un tag SemVer (`v*.*.*`) sobre un commit de `master`, ejecuta verificación completa (`ktlintCheck check koverVerify checkKotlinAbi`) y publica en **GitHub Packages**.
+
+### Flujo de ramas, Rulesets y estrategia de merge
+
+| Transición permitida | Trigger / Auto-PR | Checks requeridos (Rulesets) | Estrategia de merge |
+| :--- | :--- | :--- | :--- |
+| `<rama-trabajo>` → `develop` | `auto-pr-to-develop.yml` (`push`) | `validate-branch-flow` + `build-and-test` | **Squash** |
+| `develop` → `staging` | `promote-to-staging.yml` (`push` en `develop`) | `validate-branch-flow` | **Merge commit** |
+| `staging` → `master` | `promote-to-master.yml` (`push` en `staging`) | `validate-branch-flow` | **Merge commit** |
+| Tag `v*.*.*` en `master` | `publish.yml` (`push` tag) | Verificación completa + publicación | N/A (release) |
+
+> [!NOTE]
+> Configura el secret `PROMOTION_TOKEN` (PAT fine-grained o GitHub App con permisos `contents: read` y `pull-requests: write`) si las ramas protegidas tienen *Required Status Checks*, para que los PRs creados automáticamente disparen `ci.yml` (como respaldo, los workflows usan `GITHUB_TOKEN`).
 
 ---
 
-## 🚀 Consumo desde `RepoBackend` / `RepoAndroid`
+## 🚀 Instalación y Consumo (`RepoBackend` / `RepoAndroid`)
 
-### Opción A — Composite Build local (`includeBuild`)
-En el `settings.gradle.kts` del proyecto consumidor:
-```kotlin
-includeBuild("../miscompras-shared-core")
+### 1. Credenciales locales en `~/.gradle/gradle.properties`
+> [!IMPORTANT]
+> **GitHub Packages Maven exige autenticación incluso en repositorios públicos.** Todo desarrollador debe configurar un Personal Access Token (PAT) con permiso `read:packages` en `~/.gradle/gradle.properties`:
+
+```properties
+gpr.user=TU_USUARIO_GITHUB
+gpr.key=ghp_TU_TOKEN_CON_READ_PACKAGES
 ```
 
-### Opción B — Caché local (`mavenLocal`)
-```bash
-./gradlew publishToMavenLocal -Pversion=0.1.0-local
-```
-En el `settings.gradle.kts` consumidor:
-```kotlin
-dependencyResolutionManagement {
-    repositories {
-        mavenLocal()
-        mavenCentral()
-    }
-}
-```
+### 2. Repositorio en `settings.gradle.kts` (`RepoBackend` y `RepoAndroid`)
+Copia este bloque en `settings.gradle.kts` (incluye respaldo automático a `GITHUB_ACTOR` / `GITHUB_TOKEN` para ejecutores de CI):
 
-### Opción C — GitHub Packages (releases `v*.*.*`)
-Los repositorios consumidores necesitan un token con permiso `read:packages`:
 ```kotlin
 dependencyResolutionManagement {
     repositories {
         maven {
+            name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/linkfalcon0921/miscompras-shared-core")
             credentials {
-                username = System.getenv("GITHUB_ACTOR") ?: providers.gradleProperty("gpr.user").orNull
-                password = System.getenv("GITHUB_TOKEN") ?: providers.gradleProperty("gpr.key").orNull
+                username = System.getenv("GITHUB_ACTOR")
+                    ?: providers.gradleProperty("gpr.user").orNull
+                password = System.getenv("GITHUB_TOKEN")
+                    ?: providers.gradleProperty("gpr.key").orNull
             }
         }
         mavenCentral()
@@ -78,7 +86,10 @@ dependencyResolutionManagement {
 }
 ```
 
-En `build.gradle.kts`:
+> [!TIP]
+> **Si el repositorio se vuelve privado:** recuerda habilitar **Manage Actions access** en la configuración del paquete en GitHub Packages (agregando `RepoBackend` y `RepoAndroid` con rol **Read**) para que `GITHUB_TOKEN` en sus workflows de CI pueda descargar las dependencias.
+
+### 3. Dependencias en `build.gradle.kts`
 ```kotlin
 dependencies {
     implementation("com.miscompras.core:shared-models:0.1.0")
@@ -86,6 +97,13 @@ dependencies {
     implementation("com.miscompras.core:shared-domain:0.1.0")
 }
 ```
+
+### 4. Alternativas para desarrollo local sin publicar
+* **Composite Build (`includeBuild`, recomendado):** agrega la siguiente línea en el `settings.gradle.kts` de `RepoBackend` o `RepoAndroid` para que Gradle sustituya automáticamente las coordenadas `com.miscompras.core:shared-*` por tu copia local sin modificar `build.gradle.kts`:
+  ```kotlin
+  includeBuild("../miscompras-shared-core")
+  ```
+* **Caché local (`mavenLocal`):** ejecuta `./gradlew publishToMavenLocal -Pversion=0.1.0-local` y añade `mavenLocal()` antes de `mavenCentral()` en `repositories`.
 
 ---
 

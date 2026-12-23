@@ -6,12 +6,16 @@ on:
       - develop
 
 permissions:
-  contents: write
+  contents: read
   pull-requests: write
+
+concurrency:
+  group: promote-to-staging
+  cancel-in-progress: true
 
 jobs:
   promote-to-staging:
-    name: Create or update PR develop -> staging
+    name: Create PR develop -> staging
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -19,12 +23,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check diff and create/update PR to staging
+      - name: Check diff and create PR to staging
         env:
           # Nota: si staging tiene Required Status Checks, configura el secret PROMOTION_TOKEN
-          # (PAT fine-grained o GitHub App con contents:write y pull-requests:write)
-          # para que el PR disparado dispare los workflows de CI.
-          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || github.token }}
+          # (PAT fine-grained o GitHub App con contents:read y pull-requests:write)
+          # para que el PR creado dispare los workflows de CI.
+          GH_TOKEN: ${{ secrets.PROMOTION_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           AHEAD=$(git rev-list --count origin/staging..origin/develop)
           if [ "$AHEAD" -eq 0 ]; then
