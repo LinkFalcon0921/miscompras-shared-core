@@ -109,15 +109,20 @@ dependencies {
 
 ## 🏷️ Cómo cortar un Release desde `master`
 
-1. Asegúrate de que `staging` fue validada y fusionada en `master` mediante PR aprobado.
-2. En `master` actualizada, crea y sube el tag SemVer:
+### Convención de commits (Conventional Commits)
+Usa prefijos estándar (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`, `ci:`) para que los resúmenes automáticos de PR, [CHANGELOG.md](./CHANGELOG.md) y GitHub Releases se generen limpios.
+
+### Checklist corto de corte de versión
+1. Actualiza [CHANGELOG.md](./CHANGELOG.md) moviendo la sección `[Unreleased]` a `[X.Y.Z] - YYYY-MM-DD` y añade los enlaces de comparación antes de promover a `master`.
+2. Asegúrate de que `staging` fue validada y fusionada en `master` mediante PR aprobado.
+3. En `master` actualizada, crea y sube el tag SemVer:
    ```bash
    git checkout master
    git pull origin master
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag -a vX.Y.Z -m "Release vX.Y.Z"
+   git push origin vX.Y.Z
    ```
-3. `.github/workflows/publish.yml` validará que el commit pertenezca a `master`, ejecutará todas las verificaciones y publicará los 3 artefactos en GitHub Packages con versión `0.1.0`.
+4. `.github/workflows/publish.yml` validará que el commit pertenezca a `master`, ejecutará todas las verificaciones, publicará los 3 artefactos en GitHub Packages y creará el GitHub Release oficial.
 
 ---
 
