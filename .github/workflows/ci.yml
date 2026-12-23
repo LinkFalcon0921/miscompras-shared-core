@@ -5,12 +5,12 @@ on:
     branches:
       - develop
       - staging
-      - main
+      - master
   push:
     branches:
       - develop
       - staging
-      - main
+      - master
 
 jobs:
   check:

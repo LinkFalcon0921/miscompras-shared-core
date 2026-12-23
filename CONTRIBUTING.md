@@ -4,7 +4,7 @@
 
 El repositorio sigue un flujo estricto basado en Pull Requests:
 
-- `main`: Producción (protegida, solo merges desde `staging` aprobados por el Auditor Humano).
+- `master`: Producción (protegida, solo merges desde `staging` aprobados por el Auditor Humano).
 - `staging`: Beta / pre-producción (solo merges desde `develop`).
 - `develop`: Integración continua (recibe PRs desde ramas de trabajo).
 - Ramas de trabajo (creadas desde `develop`):
@@ -13,7 +13,7 @@ El repositorio sigue un flujo estricto basado en Pull Requests:
   - `docs/<nombre-corto>` — Cambios de documentación.
   - `chore/<nombre-corto>` — Mantenimiento, CI/CD o configuración.
 
-> **Regla:** Prohibido hacer commits directos a `main`, `staging` o `develop`.
+> **Regla:** Prohibido hacer commits directos a `master`, `staging` o `develop`.
 
 ---
 
