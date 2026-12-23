@@ -161,6 +161,7 @@ public final class com/miscompras/core/models/CardState$Companion {
 }
 
 public final class com/miscompras/core/models/CoreJsonKt {
+	public static final fun createCoreJson ()Lkotlinx/serialization/json/Json;
 	public static final fun getCoreJson ()Lkotlinx/serialization/json/Json;
 }
 
