@@ -109,20 +109,21 @@ dependencies {
 
 ## 🏷️ Cómo cortar un Release desde `master`
 
+### Regla Obligatoria de Versionado (`MAJOR.MINOR.HOTFIX`)
+Todo cambio de código en `:shared-models`, `:shared-contracts`, `:shared-domain` o `buildSrc` **debe** actualizar `version` en [gradle.properties](./gradle.properties) y documentarse en [CHANGELOG.md](./CHANGELOG.md) en el mismo commit/PR (verificado automáticamente por `validate-version-bump` en `ci.yml`):
+- **`MAJOR` (`X.0.0`):** cambio incompatible en API/ABI, contratos o frontera E2EE.
+- **`MINOR` (`x.Y.0`):** nueva funcionalidad retrocompatible.
+- **`HOTFIX` (`x.y.Z`):** corrección de errores, parches internos o ajustes sin cambio de contrato público.
+
+> Ningún PR con cambios de código puede aprobarse ni mergearse si `version` no supera estrictamente la versión de `develop` / último tag publicado.
+
 ### Convención de commits (Conventional Commits)
 Usa prefijos estándar (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`, `ci:`) para que los resúmenes automáticos de PR, [CHANGELOG.md](./CHANGELOG.md) y GitHub Releases se generen limpios.
 
 ### Checklist corto de corte de versión
 1. Actualiza [CHANGELOG.md](./CHANGELOG.md) moviendo la sección `[Unreleased]` a `[X.Y.Z] - YYYY-MM-DD` y añade los enlaces de comparación antes de promover a `master`.
-2. Asegúrate de que `staging` fue validada y fusionada en `master` mediante PR aprobado.
-3. En `master` actualizada, crea y sube el tag SemVer:
-   ```bash
-   git checkout master
-   git pull origin master
-   git tag -a vX.Y.Z -m "Release vX.Y.Z"
-   git push origin vX.Y.Z
-   ```
-4. `.github/workflows/publish.yml` validará que el commit pertenezca a `master`, ejecutará todas las verificaciones, publicará los 3 artefactos en GitHub Packages y creará el GitHub Release oficial.
+2. Al abrir el PR `staging` → `master`, `prepare-release-tag.yml` validará el tag disponible `vX.Y.Z` y reservará la etiqueta `release:vX.Y.Z`.
+3. Tras aprobar y fusionar en `master`, `auto-tag-on-merge.yml` creará y empujará el tag `vX.Y.Z` (usando `PROMOTION_TOKEN`) y `publish.yml` publicará los 3 artefactos en GitHub Packages junto al GitHub Release oficial.
 
 ---
 
