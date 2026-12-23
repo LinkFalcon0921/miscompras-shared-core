@@ -190,6 +190,14 @@ sealed interface RoomEvent {
     data class RoomDeleted(
         @SerialName("actor_id")
         val actorId: String,
+        @SerialName("deleted_at_utc")
+        val deletedAtUtc: String,
+        @SerialName("deleted_by_actor_id")
+        val deletedByActorId: String,
+        @SerialName("payment_state_preserved")
+        val paymentStatePreserved: Boolean,
+        @SerialName("has_pending_payments")
+        val hasPendingPayments: Boolean,
     ) : RoomEvent
 
     @Serializable

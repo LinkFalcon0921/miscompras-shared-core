@@ -53,9 +53,19 @@ data class RoomSummaryDto(
     val recurrenceRule: String? = null,
     @SerialName("created_at")
     val createdAt: String,
+    @SerialName("deleted_at_utc")
+    val deletedAtUtc: String? = null,
+    @SerialName("deleted_by_actor_id")
+    val deletedByActorId: String? = null,
     @SerialName("counts")
     val counts: RoomCounts? = null,
-)
+) {
+    val isDeleted: Boolean
+        get() = deletedAtUtc != null
+
+    val isImmutableRecord: Boolean
+        get() = lifecycleMode.isEphemeral && (state == RoomState.CLOSED || state == RoomState.ARCHIVED)
+}
 
 @Serializable
 data class RoomMemberDto(

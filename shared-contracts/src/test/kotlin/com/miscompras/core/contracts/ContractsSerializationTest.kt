@@ -101,5 +101,25 @@ class ContractsSerializationTest :
             decoded.errorCode shouldBe ApiErrorCode.CONFLICT_DELETE_WINS
             decoded.retryable shouldBe false
             decoded.details shouldBe mapOf("card_id" to "c1")
+
+            listOf(
+                ApiErrorCode.ROOM_IMMUTABLE_RECORD,
+                ApiErrorCode.ROOM_DELETED_READ_ONLY,
+                ApiErrorCode.ROOM_DELETE_CONDITION_NOT_MET,
+            ).forEach { code ->
+                CoreJson.decodeFromString<ApiErrorCode>(CoreJson.encodeToString(code)) shouldBe code
+            }
+        }
+
+        "DeleteRoomResponse round-trips with tombstone and payment preservation fields" {
+            val resp =
+                DeleteRoomResponse(
+                    acknowledged = true,
+                    deletedAtUtc = "2026-12-23T09:00:00.000Z",
+                    deletedByActorId = "owner-1",
+                    paymentStatePreserved = true,
+                    hasPendingPayments = true,
+                )
+            CoreJson.decodeFromString<DeleteRoomResponse>(CoreJson.encodeToString(resp)) shouldBe resp
         }
     })

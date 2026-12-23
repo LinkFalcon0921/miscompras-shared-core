@@ -62,7 +62,14 @@ class RoomEventSerializationTest :
                     "ACCESS_EXPIRED" to RoomEvent.AccessExpired("a2", "2026-12-23T10:00:00.000Z"),
                     "ROOM_METADATA_UPDATED" to RoomEvent.RoomMetadataUpdated(env, "a1"),
                     "ROOM_STATE_CHANGED" to RoomEvent.RoomStateChanged(RoomState.ACTIVE, RoomState.CHECKOUT, "a1"),
-                    "ROOM_DELETED" to RoomEvent.RoomDeleted("a1"),
+                    "ROOM_DELETED" to
+                        RoomEvent.RoomDeleted(
+                            actorId = "a1",
+                            deletedAtUtc = "2026-12-23T09:00:00.000Z",
+                            deletedByActorId = "a1",
+                            paymentStatePreserved = true,
+                            hasPendingPayments = false,
+                        ),
                     "ROOM_OWNER_TRANSFERRED" to RoomEvent.RoomOwnerTransferred("a1", "a2"),
                     "CHECKOUT_STARTED" to RoomEvent.CheckoutStarted("a1"),
                     "CHECKOUT_CANCELLED" to RoomEvent.CheckoutCancelled("a1"),

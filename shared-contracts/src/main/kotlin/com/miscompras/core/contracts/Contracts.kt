@@ -176,6 +176,14 @@ data class DeleteRoomRequest(
 data class DeleteRoomResponse(
     @SerialName("acknowledged")
     val acknowledged: Boolean,
+    @SerialName("deleted_at_utc")
+    val deletedAtUtc: String,
+    @SerialName("deleted_by_actor_id")
+    val deletedByActorId: String,
+    @SerialName("payment_state_preserved")
+    val paymentStatePreserved: Boolean,
+    @SerialName("has_pending_payments")
+    val hasPendingPayments: Boolean,
 )
 
 // --- Invites & Members ---
