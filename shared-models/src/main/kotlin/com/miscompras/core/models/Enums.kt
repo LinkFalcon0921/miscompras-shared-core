@@ -8,6 +8,10 @@ enum class RoomLifecycleMode {
     MANUAL_CLOSE,
     PERMANENT,
     RECURRENT,
+    ;
+
+    val isEphemeral: Boolean
+        get() = this == EPHEMERAL_TTL
 }
 
 @Serializable
