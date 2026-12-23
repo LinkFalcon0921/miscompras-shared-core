@@ -18,8 +18,8 @@
 
 ## 2. Stack y Restricciones Técnicas
 
-- **Stack:** Kotlin `2.5.x` (Multiplatform), Java (JDK) `21`, Gradle, `kotlinx.serialization` (JSON), GitHub Actions.
-- **Restricción estricta de pureza:** Prohibido importar SDKs de Android, iOS UIKit, Ktor (Server/Client), motores de base de datos (Room, SQLite, PostgreSQL, Firebase), librerías de red o frameworks de UI dentro de `:shared-models`, `:shared-contracts` y `:shared-domain`.
+- **Stack:** Kotlin `2.5.0` (JVM-only), Java (JDK) `21`, Gradle `9.8.1`, `kotlinx-serialization-json` `1.13.0`, Kotest `6.2.7`, MockK `1.14.13`, Kover `0.9.11`, ktlint `15.0.1`, GitHub Actions.
+- **Restricción estricta de pureza:** Prohibido importar SDKs de Android, iOS UIKit, Ktor (Server/Client), motores de base de datos (Room, SQLite, PostgreSQL, Firebase), `java.time.*`, `BigDecimal`, `expect`/`actual`, librerías de red o frameworks de UI dentro de `:shared-models`, `:shared-contracts` y `:shared-domain`.
 
 ---
 
@@ -45,7 +45,9 @@ Consulta estos documentos antes de programar según la pregunta que necesites re
 4. **Precedencia `Delete-Wins`:** Resolución de conflictos con cooldown de restauración de 1–2 s (`CONFLICT_DELETE_WINS`, `RESTORE_COOLDOWN_ACTIVE`).
 5. **Reconciliación offline diferencial e idempotencia:** Reconciliación desde `base_sequence_number` (sin sobrescritura ciega) e `idempotency_key` (UUID v4) obligatorio en toda mutación.
 6. **Estados vigentes, membresías y dinero:**
-   - Sala (`RoomState`): `PENDING`, `ACTIVE`, `CHECKOUT`, `CLOSED`, `ARCHIVED` *(nota: los docs también contemplan `GRACE_PERIOD`)*.
+   - Sala (`RoomState`): `PENDING`, `ACTIVE`, `CHECKOUT`, `CLOSED`, `ARCHIVED`.
+   - Ciclo de vida bifurcado (`RoomLifecycleMode`): `EPHEMERAL_TTL` cerrada = registro histórico inmutable (`isImmutableRecord`, `ROOM_IMMUTABLE_RECORD`); sesión común (`MANUAL_CLOSE`, `PERMANENT`, `RECURRENT`) = borrado lógico (*tombstone*) solo por `OWNER` preservando estado de pago.
+   - Duraciones de invitación (`InviteDurationPreset`): `@JvmRecord data class` que aloja `kotlin.time.Duration` (no `enum class`).
    - Tarjeta (`CardState`): `PENDING`, `AWAITING_DECISION`, `COMPLETED`, `REJECTED`, `ALTERNATIVE_PROPOSED`, `DELETED`.
    - Membresías: `PERMANENT` vs `EPHEMERAL`.
    - Montos de liquidación: siempre en unidades mínimas enteras (`Long`, nunca `Float` ni `Double`).
@@ -57,11 +59,22 @@ Consulta estos documentos antes de programar según la pregunta que necesites re
 
 - **Ramas:** `feature/*` → `develop` → `staging` → `master`, siempre mediante Pull Request; nunca hacer commits directos a `master`.
 - **Auditoría humana:** El usuario humano actúa como auditor/orquestador y aprueba los merges finales.
-- **Pruebas y CI:** Cada tarea debe incluir pruebas automatizadas (unitarias y de contrato contra `API_SPEC.md`) ejecutables en Linux (`./gradlew check`). Sin CI de iOS en v1.0–v1.2.
+- **Pruebas y CI:** Cada tarea debe incluir pruebas automatizadas (unitarias y de contrato contra `API_SPEC.md`) ejecutables en Linux (`./gradlew ktlintCheck check koverVerify checkKotlinAbi`). Versión inicial `0.1.0` publicada vía tags `v*.*.*` desde `master` (`.github/workflows/publish.yml`). Sin CI de iOS en v1.0–v1.2.
 
 ---
 
-## 6. Protocolo Antes de Editar
+## 6. Estándar SOLID y Contratos de Dominio
+
+- **Separación de capas:** `:shared-models` (datos puros) ← `:shared-contracts` (contratos wire + interfaces de dominio en `com.miscompras.core.contracts.domain`) ← `:shared-domain` (implementaciones concretas `class Default<Nombre>`).
+- Toda lógica de negocio, política, máquina de estado, validador, reconciliador o calculador DEBE definirse como `interface` pública en `:shared-contracts` (`com.miscompras.core.contracts.domain`) + implementación concreta `class Default<Nombre>` en `:shared-domain` con inyección de dependencias por constructor.
+- Prohibido usar `object` singletons para servicios o reglas de negocio (los `object` se reservan exclusivamente para constantes `const val` puras como `ApiHeaders`/`ApiLimits`/`ApiRoutes` y ramas `data object` dentro de un `sealed interface`).
+- Toda decisión, resultado de validación, transición de estado o resultado de reconciliación con múltiples salidas DEBE modelarse como `sealed interface` exhaustivo.
+- Las colaboraciones entre componentes de dominio (ej. `DefaultOfflineReconciler` usando `RoomStateMachine`, `CardStateMachine`, `AccessPolicy`) deben recibir los contratos (`interface`) por constructor, nunca invocar implementaciones concretas globales.
+- Los DTOs, Value Objects, Payloads y Enums de `:shared-models` y `:shared-contracts` permanecen como `data class` / `@JvmRecord` / `enum class` inmutables.
+
+---
+
+## 7. Protocolo Antes de Editar
 
 1. Leer los documentos enlazados que apliquen a la tarea.
 2. Si un cambio altera modelos, contratos o reglas compartidas, proponer primero el cambio en la especificación correspondiente y señalar su impacto en Mobile y Backend.

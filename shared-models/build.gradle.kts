@@ -1,3 +1,5 @@
+@file:OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+
 plugins {
     id("buildsrc.convention.kotlin-jvm")
     alias(libs.plugins.kotlinPluginSerialization)
@@ -5,8 +7,27 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
+kotlin {
+    abiValidation {}
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes("*$\$serializer")
+            }
+        }
+        verify {
+            rule {
+                minBound(50)
+            }
+        }
+    }
+}
+
 dependencies {
-    implementation(libs.kotlinxSerializationJson)
+    api(libs.kotlinxSerializationJson)
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.mockk)
 }
