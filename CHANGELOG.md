@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-24
+
+### Added
+- **`:shared-models` (`E2eeBoundary.kt`):** campos retrocompatibles `schemaVersion` (`schema_version`) y `aad` opcional en `EncryptedEnvelope`, más `DefaultEncryptionAlgorithms` documentado como *fallback* interno/pruebas.
+- **`:shared-contracts` (`EnvelopePolicyConfig`, `EnvelopeValidator`):** configuración inyectable por constructor (`.properties` / variables de entorno) y contrato Zero-Knowledge para validación estructural de sobres y tamaños de blobs multimedia (`Long`).
+- **`:shared-domain` (`DefaultEnvelopeValidator`):** implementación SOLID con KDoc completo y suite Kotest `EnvelopeValidatorTest` cubriendo límites exactos, cargas agresivas (`1 GiB+`, `Long.MAX_VALUE`), políticas estrictas personalizadas y retrocompatibilidad JSON `0.1.x`.
+
 ## [0.2.1] - 2026-12-24
 
 ### Added

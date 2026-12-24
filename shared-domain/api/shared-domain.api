@@ -33,6 +33,14 @@ public final class com/miscompras/core/domain/DefaultConflictResolver : com/misc
 	public fun resolveCardMutation (Ljava/lang/String;Lcom/miscompras/core/models/CardState;Ljava/util/List;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 }
 
+public final class com/miscompras/core/domain/DefaultEnvelopeValidator : com/miscompras/core/contracts/domain/EnvelopeValidator {
+	public fun <init> ()V
+	public fun <init> (Lcom/miscompras/core/contracts/domain/EnvelopePolicyConfig;)V
+	public synthetic fun <init> (Lcom/miscompras/core/contracts/domain/EnvelopePolicyConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun validate (Lcom/miscompras/core/models/EncryptedEnvelope;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun validateMediaBlobSize (J)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
 public final class com/miscompras/core/domain/DefaultGalleryClassifier : com/miscompras/core/contracts/domain/GalleryClassifier {
 	public fun <init> ()V
 	public fun classify (Lcom/miscompras/core/models/MediaKind;)Lcom/miscompras/core/models/GalleryMediaGroup;
