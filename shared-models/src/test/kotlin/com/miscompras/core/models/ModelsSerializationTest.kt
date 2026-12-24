@@ -47,7 +47,8 @@ class ModelsSerializationTest :
         "EncryptedEnvelope and MediaRef round-trip and preserve snake_case keys" {
             val envelope = EncryptedEnvelope(keyVersion = 2, nonce = "n1", ciphertext = "ct1", byteLength = 128)
             val envJson = CoreJson.encodeToString(envelope)
-            envJson shouldEqualJson """{"key_version":2,"algorithm":"AEAD_V1","nonce":"n1","ciphertext":"ct1","byte_length":128}"""
+            envJson shouldEqualJson
+                """{"key_version":2,"algorithm":"AEAD_V1","nonce":"n1","ciphertext":"ct1","byte_length":128,"schema_version":1,"aad":null}"""
             CoreJson.decodeFromString<EncryptedEnvelope>(envJson) shouldBe envelope
 
             val media = MediaRef(blobId = "b1", kind = MediaKind.RECEIPT_TICKET, mimeType = "image/jpeg", fileNonce = "fn1")
