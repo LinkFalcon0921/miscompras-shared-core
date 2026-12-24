@@ -110,6 +110,36 @@ interface CardValidator {
     ): PolicyDecision
 }
 
+/**
+ * Pure Zero-Knowledge validator for external [EncryptedEnvelope] metadata and encrypted media
+ * blob sizes.
+ *
+ * Implementations receive an [EnvelopePolicyConfig] (loaded from `.properties` or environment
+ * variables by the host application) via constructor injection and never inspect plaintext data.
+ */
+interface EnvelopeValidator {
+    /**
+     * Validates structural metadata of [envelope] (`keyVersion`, `schemaVersion`, `algorithm`,
+     * non-blank `nonce` and `ciphertext`, and `byteLength` within configured bounds).
+     *
+     * @return [PolicyDecision.Allowed] if valid, or [PolicyDecision.Denied] with
+     * `INVALID_ENCRYPTED_ENVELOPE` or `PAYLOAD_BYTE_LIMIT_EXCEEDED`.
+     */
+    fun validate(envelope: EncryptedEnvelope): PolicyDecision
+
+    /**
+     * Validates the declared byte size of an encrypted media blob prior to storage allocation.
+     *
+     * Accepts [Long] so extreme payloads (such as `1 GiB+` or `Long.MAX_VALUE`) are rejected
+     * cleanly without 32-bit overflow.
+     *
+     * @return [PolicyDecision.Allowed] if `byteLength in 1..maxMediaBlobBytes`, or
+     * [PolicyDecision.Denied] with `INVALID_ENCRYPTED_ENVELOPE` (if `<= 0L`) or
+     * `PAYLOAD_BYTE_LIMIT_EXCEEDED` (if `> maxMediaBlobBytes`).
+     */
+    fun validateMediaBlobSize(byteLength: Long): PolicyDecision
+}
+
 interface ModerationPolicy {
     fun evaluate(
         text: String,
