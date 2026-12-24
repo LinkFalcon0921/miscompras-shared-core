@@ -1,21 +1,77 @@
 package com.miscompras.core.contracts
 
+/**
+ * Standard HTTP header names exchanged between MisCompras clients and the backend API.
+ */
 object ApiHeaders {
+    /** Mandatory UUID v4 header ensuring at-most-once execution on mutating endpoints. */
     const val IDEMPOTENCY_KEY: String = "Idempotency-Key"
+
+    /** Device/app integrity attestation token header. */
     const val CLIENT_ATTESTATION: String = "X-Client-Attestation"
+
+    /** End-to-end request correlation identifier propagated into logs and error responses. */
     const val CORRELATION_ID: String = "X-Correlation-Id"
+
+    /** Client's last known room sequence number for differential offline reconciliation. */
     const val BASE_SEQUENCE_NUMBER: String = "X-Base-Sequence-Number"
+
+    /** Standard Bearer JWT authorization header. */
     const val AUTHORIZATION: String = "Authorization"
 }
 
+/**
+ * Default protocol limits and reference thresholds for the MisCompras ecosystem.
+ *
+ * **Configuration precedence (important):**
+ * These constants exist as **safe fallback defaults** for quick unit tests and internal tooling.
+ * In deployed environments (`local`, `dev`, `qa`, `staging`, `production`), consumers (Backend and Mobile)
+ * should load active limits from their `.properties` configuration file (or `.env` / system environment
+ * variables when no `.properties` file is present) and inject them into domain policies via constructor
+ * configuration objects (such as `EnvelopePolicyConfig`).
+ */
 object ApiLimits {
+    /** Soft UI limit (in characters) recommended for card notes before semantic truncation. */
     const val RECOMMENDED_NOTES_LENGTH: Int = 200
+
+    /** Hard client-side semantic truncation limit (in characters) for card notes. */
     const val SEMANTIC_NOTES_MAX_LENGTH: Int = 250
+
+    /** Minimum cooldown window (in milliseconds) before a soft-deleted card may be restored. */
     const val RESTORE_COOLDOWN_MIN_MS: Long = 1000L
+
+    /** Maximum cooldown window (in milliseconds) before a soft-deleted card may be restored. */
     const val RESTORE_COOLDOWN_MAX_MS: Long = 2000L
+
+    /** Default maximum byte length for a JSON-wrapped `EncryptedEnvelope` (16 KiB). */
     const val MAX_ENCRYPTED_PAYLOAD_BYTES: Int = 16_384
+
+    /** Default minimum valid cryptographic key rotation version (`>= 1`). */
+    const val MIN_KEY_VERSION: Int = 1
+
+    /** Default current supported `EncryptedEnvelope.schemaVersion`. */
+    const val CURRENT_ENVELOPE_SCHEMA_VERSION: Int = 1
+
+    /**
+     * Default maximum byte length for an encrypted media blob uploaded via [ApiRoutes.MEDIA_UPLOAD]
+     * (10 MiB = `10_485_760L` bytes). Stored as [Long] so validators can safely reject extreme sizes
+     * (such as 1 GiB+ files) without 32-bit integer overflow.
+     */
+    const val DEFAULT_MAX_MEDIA_BLOB_BYTES: Long = 10_485_760L
+
+    /** Default number of items per page when querying cursor-paginated timelines or lists. */
+    const val DEFAULT_TIMELINE_PAGE_SIZE: Int = 50
+
+    /** Default upper bound for items requested in a single cursor-paginated query. */
+    const val MAX_TIMELINE_PAGE_SIZE: Int = 200
+
+    /** Default maximum number of offline mutations accepted in a single [ApiRoutes.ROOM_RECONCILE] batch. */
+    const val MAX_OFFLINE_MUTATIONS_BATCH: Int = 100
 }
 
+/**
+ * Canonical versioned REST and SSE route templates exposed by `miscompras-backend-srv`.
+ */
 object ApiRoutes {
     const val BOOTSTRAP_CONFIG: String = "/v1/bootstrap/config"
     const val PROFILE: String = "/v1/users/me"

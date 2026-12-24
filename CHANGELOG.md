@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-24
+
+### Added
+- **`:shared-contracts` (`ApiErrorCode`):** códigos transversales de frontera (`INVALID_PAYLOAD`, `VALIDATION_ERROR`, `FORBIDDEN`, `RATE_LIMIT_EXCEEDED`, `INVALID_ENCRYPTED_ENVELOPE`, `SERVICE_UNAVAILABLE`) con KDoc completo.
+- **`:shared-contracts` (`ApiLimits`):** constantes predeterminadas de referencia (`MIN_KEY_VERSION`, `CURRENT_ENVELOPE_SCHEMA_VERSION`, `DEFAULT_MAX_MEDIA_BLOB_BYTES` en `Long`, `DEFAULT_TIMELINE_PAGE_SIZE`, `MAX_TIMELINE_PAGE_SIZE`, `MAX_OFFLINE_MUTATIONS_BATCH`) documentadas como *fallbacks* configurables desde `.properties` / variables de entorno.
+- **Documentación técnica:** `docs/CORE_0_2_CONTRACTS_AND_CONFIG.md` y `docs/TESTING_AND_STRESS_STRATEGY.md`.
+- **Pruebas:** suite Kotest `BoundaryErrorsAndLimitsTest`.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

@@ -4,9 +4,12 @@ public final class com/miscompras/core/contracts/ApiErrorCode : java/lang/Enum {
 	public static final field CLOUD_BACKUP_DISABLED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field CONFLICT_DELETE_WINS Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field Companion Lcom/miscompras/core/contracts/ApiErrorCode$Companion;
+	public static final field FORBIDDEN Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field FORBIDDEN_NOT_OWNER Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field IDEMPOTENCY_CONFLICT Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INTERNAL_ERROR Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field INVALID_ENCRYPTED_ENVELOPE Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field INVALID_PAYLOAD Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVALID_PAYMENT_AMOUNT Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVALID_STATE_TRANSITION Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVITE_EXPIRED_OR_REVOKED Lcom/miscompras/core/contracts/ApiErrorCode;
@@ -15,12 +18,15 @@ public final class com/miscompras/core/contracts/ApiErrorCode : java/lang/Enum {
 	public static final field PAYLOAD_BYTE_LIMIT_EXCEEDED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field PAYMENT_METHOD_REQUIRED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field QUOTA_LIMIT_REACHED Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field RATE_LIMIT_EXCEEDED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field RESTORE_COOLDOWN_ACTIVE Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field ROOM_DELETED_READ_ONLY Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field ROOM_DELETE_CONDITION_NOT_MET Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field ROOM_IMMUTABLE_RECORD Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field SERVICE_UNAVAILABLE Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field SETTLEMENT_UNBALANCED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field UNAUTHORIZED Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field VALIDATION_ERROR Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static fun values ()[Lcom/miscompras/core/contracts/ApiErrorCode;
@@ -74,8 +80,14 @@ public final class com/miscompras/core/contracts/ApiHeaders {
 }
 
 public final class com/miscompras/core/contracts/ApiLimits {
+	public static final field CURRENT_ENVELOPE_SCHEMA_VERSION I
+	public static final field DEFAULT_MAX_MEDIA_BLOB_BYTES J
+	public static final field DEFAULT_TIMELINE_PAGE_SIZE I
 	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiLimits;
 	public static final field MAX_ENCRYPTED_PAYLOAD_BYTES I
+	public static final field MAX_OFFLINE_MUTATIONS_BATCH I
+	public static final field MAX_TIMELINE_PAGE_SIZE I
+	public static final field MIN_KEY_VERSION I
 	public static final field RECOMMENDED_NOTES_LENGTH I
 	public static final field RESTORE_COOLDOWN_MAX_MS J
 	public static final field RESTORE_COOLDOWN_MIN_MS J
