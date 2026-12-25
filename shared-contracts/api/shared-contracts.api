@@ -86,6 +86,7 @@ public final class com/miscompras/core/contracts/ApiHeaders {
 	public static final field CORRELATION_ID Ljava/lang/String;
 	public static final field IDEMPOTENCY_KEY Ljava/lang/String;
 	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiHeaders;
+	public static final field LAST_EVENT_ID Ljava/lang/String;
 	public static final field REQUEST_ID Ljava/lang/String;
 	public static final field RETRY_AFTER Ljava/lang/String;
 }
@@ -103,6 +104,11 @@ public final class com/miscompras/core/contracts/ApiLimits {
 	public static final field RESTORE_COOLDOWN_MAX_MS J
 	public static final field RESTORE_COOLDOWN_MIN_MS J
 	public static final field SEMANTIC_NOTES_MAX_LENGTH I
+}
+
+public final class com/miscompras/core/contracts/ApiQueryParams {
+	public static final field AFTER_SEQUENCE Ljava/lang/String;
+	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiQueryParams;
 }
 
 public final class com/miscompras/core/contracts/ApiRoutes {
@@ -1040,6 +1046,101 @@ public final synthetic class com/miscompras/core/contracts/PushDataPayload$$seri
 }
 
 public final class com/miscompras/core/contracts/PushDataPayload$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RealtimeEventEnvelope {
+	public static final field Companion Lcom/miscompras/core/contracts/RealtimeEventEnvelope$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lcom/miscompras/core/models/EncryptedEnvelope;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun component6 ()J
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lcom/miscompras/core/models/EncryptedEnvelope;J)Lcom/miscompras/core/contracts/RealtimeEventEnvelope;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/RealtimeEventEnvelope;Ljava/lang/String;Ljava/lang/String;JLjava/lang/String;Lcom/miscompras/core/models/EncryptedEnvelope;JILjava/lang/Object;)Lcom/miscompras/core/contracts/RealtimeEventEnvelope;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAction ()Ljava/lang/String;
+	public final fun getEncryptedPayload ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun getEventId ()Ljava/lang/String;
+	public final fun getOccurredAtEpochMs ()J
+	public final fun getRoomId ()Ljava/lang/String;
+	public final fun getSequenceNumber ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/RealtimeEventEnvelope$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/RealtimeEventEnvelope$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/RealtimeEventEnvelope;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/RealtimeEventEnvelope;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RealtimeEventEnvelope$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RealtimeHeartbeatPayload {
+	public static final field Companion Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload$Companion;
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload;JILjava/lang/Object;)Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getServerTimeEpochMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/RealtimeHeartbeatPayload$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/RealtimeHeartbeatPayload;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RealtimeHeartbeatPayload$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RealtimeResyncRequiredPayload {
+	public static final field Companion Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload$Companion;
+	public fun <init> (Ljava/lang/String;JJ)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun copy (Ljava/lang/String;JJ)Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload;Ljava/lang/String;JJILjava/lang/Object;)Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFromSequence ()J
+	public final fun getLatestSequence ()J
+	public final fun getRoomId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/RealtimeResyncRequiredPayload$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/RealtimeResyncRequiredPayload;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RealtimeResyncRequiredPayload$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2546,6 +2647,13 @@ public final synthetic class com/miscompras/core/contracts/SettlementResponse$$s
 
 public final class com/miscompras/core/contracts/SettlementResponse$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/SseEventNames {
+	public static final field HEARTBEAT Ljava/lang/String;
+	public static final field INSTANCE Lcom/miscompras/core/contracts/SseEventNames;
+	public static final field RESYNC_REQUIRED Ljava/lang/String;
+	public static final field TIMELINE_EVENT Ljava/lang/String;
 }
 
 public final class com/miscompras/core/contracts/StartCheckoutRequest {

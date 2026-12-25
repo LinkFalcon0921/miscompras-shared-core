@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+### Added
+- **`:shared-contracts` (`com.miscompras.core.contracts`):**
+  - Nuevas constantes de protocolo SSE en [ApiConstants.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/ApiConstants.kt): `ApiHeaders.LAST_EVENT_ID` (`"Last-Event-ID"`), `ApiQueryParams.AFTER_SEQUENCE` (`"afterSequence"`) y `SseEventNames` (`TIMELINE_EVENT`, `HEARTBEAT`, `RESYNC_REQUIRED`), reutilizando `ApiRoutes.ROOM_STREAM` (`"/v1/rooms/{roomId}/stream"`).
+  - Nuevos contratos wire Zero-Knowledge en `RealtimeSseContracts.kt`: `RealtimeEventEnvelope`, `RealtimeHeartbeatPayload` y `RealtimeResyncRequiredPayload`, conviviendo sin ruptura con `RoomEventEnvelope` y `RoomEvent`.
+- **Pruebas:** suite Kotest `RealtimeSseContractsTest` verificando round-trip JSON de los contratos SSE y constantes de protocolo.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
