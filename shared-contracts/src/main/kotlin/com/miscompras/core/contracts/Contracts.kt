@@ -2,19 +2,20 @@ package com.miscompras.core.contracts
 
 import com.miscompras.core.models.BootstrapConfigDto
 import com.miscompras.core.models.CardDto
+import com.miscompras.core.models.CardRecordDto
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.DecisionPingAction
 import com.miscompras.core.models.EncryptedEnvelope
-import com.miscompras.core.models.InviteDurationPreset
 import com.miscompras.core.models.LiveOperationalRole
 import com.miscompras.core.models.MediaKind
 import com.miscompras.core.models.MediaRef
 import com.miscompras.core.models.MemberPaymentStatus
-import com.miscompras.core.models.MembershipType
 import com.miscompras.core.models.OwnUserProfileDto
+import com.miscompras.core.models.RoomDto
 import com.miscompras.core.models.RoomInviteSummaryDto
 import com.miscompras.core.models.RoomLifecycleMode
 import com.miscompras.core.models.RoomMemberDto
+import com.miscompras.core.models.RoomMemberSummaryDto
 import com.miscompras.core.models.RoomPermissionRole
 import com.miscompras.core.models.RoomState
 import com.miscompras.core.models.RoomSummaryDto
@@ -101,163 +102,95 @@ data class RevokeDeviceSessionResponse(
 // --- Rooms ---
 
 @Serializable
-data class InitialCardDraftDto(
-    @SerialName("client_card_id")
-    val clientCardId: String,
-    @SerialName("encrypted_payload")
-    val encryptedPayload: EncryptedEnvelope,
-    @SerialName("pending_media_upload")
-    val pendingMediaUpload: Boolean = false,
-)
-
-@Serializable
 data class CreateRoomRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("encrypted_metadata")
-    val encryptedMetadata: EncryptedEnvelope,
     @SerialName("lifecycle_mode")
     val lifecycleMode: RoomLifecycleMode,
-    @SerialName("ttl_hours")
-    val ttlHours: Int? = null,
-    @SerialName("initial_cards")
-    val initialCards: List<InitialCardDraftDto> = emptyList(),
-)
-
-@Serializable
-data class CreateRoomResponse(
-    @SerialName("room_summary")
-    val roomSummary: RoomSummaryDto,
-    @SerialName("current_sequence")
-    val currentSequence: Long,
-)
-
-@Serializable
-data class UpdateRoomMetadataRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
     @SerialName("encrypted_metadata")
     val encryptedMetadata: EncryptedEnvelope,
+    @SerialName("owner_encrypted_member_key")
+    val ownerEncryptedMemberKey: String,
+    @SerialName("expires_at_epoch_ms")
+    val expiresAtEpochMs: Long? = null,
 )
 
 @Serializable
-data class UpdateRoomMetadataResponse(
-    @SerialName("sequence_number")
-    val sequenceNumber: Long,
+data class UpdateRoomRequest(
+    @SerialName("expected_version")
+    val expectedVersion: Long,
+    @SerialName("new_status")
+    val newStatus: RoomState? = null,
+    @SerialName("encrypted_metadata")
+    val encryptedMetadata: EncryptedEnvelope? = null,
+    @SerialName("is_immutable")
+    val isImmutable: Boolean? = null,
 )
 
 @Serializable
-data class TransitionRoomStateRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
-    @SerialName("target_state")
-    val targetState: RoomState,
+data class RoomResponse(
+    @SerialName("room")
+    val room: RoomDto,
 )
 
 @Serializable
-data class TransitionRoomStateResponse(
-    @SerialName("room_summary")
-    val roomSummary: RoomSummaryDto,
-    @SerialName("sequence_number")
-    val sequenceNumber: Long,
-)
-
-@Serializable
-data class DeleteRoomRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
-)
-
-@Serializable
-data class DeleteRoomResponse(
-    @SerialName("acknowledged")
-    val acknowledged: Boolean,
-    @SerialName("deleted_at_utc")
-    val deletedAtUtc: String,
-    @SerialName("deleted_by_actor_id")
-    val deletedByActorId: String,
-    @SerialName("payment_state_preserved")
-    val paymentStatePreserved: Boolean,
-    @SerialName("has_pending_payments")
-    val hasPendingPayments: Boolean,
+data class ListRoomsResponse(
+    @SerialName("items")
+    val items: List<RoomDto>,
 )
 
 // --- Invites & Members ---
 
 @Serializable
-data class CreateInviteTokenRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
-    @SerialName("link_duration")
-    val linkDuration: InviteDurationPreset,
+data class CreateInviteRequest(
     @SerialName("max_uses")
-    val maxUses: Int,
-    @SerialName("membership_type")
-    val membershipType: MembershipType,
-    @SerialName("access_duration")
-    val accessDuration: InviteDurationPreset? = null,
+    val maxUses: Int = 1,
+    @SerialName("ttl_seconds")
+    val ttlSeconds: Long = 86_400L,
 )
 
 @Serializable
-data class CreateInviteTokenResponse(
-    @SerialName("invite_token")
-    val inviteToken: String,
-    @SerialName("link_expires_at")
-    val linkExpiresAt: String,
-    @SerialName("membership_type")
-    val membershipType: MembershipType,
+data class RedeemInviteRequest(
+    @SerialName("raw_token")
+    val rawToken: String,
+    @SerialName("encrypted_member_key")
+    val encryptedMemberKey: String,
+    @SerialName("timeline_event_payload")
+    val timelineEventPayload: EncryptedEnvelope,
 )
 
 @Serializable
-data class RedeemInviteTokenRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
-    @SerialName("invite_token")
-    val inviteToken: String,
-    @SerialName("guest_alias")
-    val guestAlias: String? = null,
+data class RedeemedInviteResponse(
+    @SerialName("invite")
+    val invite: RoomInviteSummaryDto,
+    @SerialName("member")
+    val member: RoomMemberSummaryDto,
 )
 
 @Serializable
-data class RedeemInviteTokenResponse(
-    @SerialName("session_jwt")
-    val sessionJwt: String,
-    @SerialName("room_snapshot")
-    val roomSnapshot: GetRoomSnapshotResponse,
-    @SerialName("assigned_role")
-    val assignedRole: RoomPermissionRole,
-    @SerialName("membership_type")
-    val membershipType: MembershipType,
-    @SerialName("access_expires_at")
-    val accessExpiresAt: String? = null,
+data class UpdateMemberRolesRequest(
+    @SerialName("permission_role")
+    val permissionRole: RoomPermissionRole? = null,
+    @SerialName("operational_role")
+    val operationalRole: LiveOperationalRole? = null,
 )
 
 @Serializable
-data class SetMemberRoleRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
-    @SerialName("role")
-    val role: LiveOperationalRole,
+data class UpdateMemberPaymentRequest(
+    @SerialName("payment_status")
+    val paymentStatus: MemberPaymentStatus,
+    @SerialName("payment_proof_blob_id")
+    val paymentProofBlobId: String? = null,
 )
 
 @Serializable
-data class SetMemberRoleResponse(
-    @SerialName("member_state")
-    val memberState: RoomMemberDto,
-    @SerialName("sequence_number")
-    val sequenceNumber: Long,
+data class RoomMemberResponse(
+    @SerialName("member")
+    val member: RoomMemberSummaryDto,
+)
+
+@Serializable
+data class ListRoomMembersResponse(
+    @SerialName("items")
+    val items: List<RoomMemberSummaryDto>,
 )
 
 @Serializable
@@ -281,29 +214,21 @@ data class UpdateNotificationPrefsResponse(
 // --- Cards & Pings ---
 
 @Serializable
-data class CreateCardRequest(
-    @SerialName("idempotency_key")
-    val idempotencyKey: String,
-    @SerialName("room_id")
-    val roomId: String,
-    @SerialName("client_card_id")
-    val clientCardId: String,
-    @SerialName("encrypted_payload")
-    val encryptedPayload: EncryptedEnvelope,
-    @SerialName("is_alternative")
-    val isAlternative: Boolean = false,
-    @SerialName("parent_card_id")
-    val parentCardId: String? = null,
+data class CreateCardPayloadRequest(
+    @SerialName("encrypted_envelope")
+    val encryptedEnvelope: EncryptedEnvelope,
 )
 
 @Serializable
-data class CreateCardResponse(
-    @SerialName("card_id")
-    val cardId: String,
-    @SerialName("state")
-    val state: CardState,
-    @SerialName("sequence_number")
-    val sequenceNumber: Long,
+data class CardResponse(
+    @SerialName("card")
+    val card: CardRecordDto,
+)
+
+@Serializable
+data class ListCardsResponse(
+    @SerialName("items")
+    val items: List<CardRecordDto>,
 )
 
 @Serializable
