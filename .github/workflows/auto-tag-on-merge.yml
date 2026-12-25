@@ -25,7 +25,7 @@ jobs:
       created: ${{ steps.create-tag.outputs.created }}
     steps:
       - name: Checkout merged commit on master
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           # Usamos GITHUB_TOKEN intencionalmente para que el push del tag NO dispare
