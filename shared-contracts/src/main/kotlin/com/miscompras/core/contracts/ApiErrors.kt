@@ -112,6 +112,30 @@ enum class ApiErrorCode {
      * (HTTP 503 Service Unavailable).
      */
     SERVICE_UNAVAILABLE,
+
+    /** Optimistic lock `expectedVersion` does not match the current persisted entity version (HTTP 409). */
+    OPTIMISTIC_LOCK_CONFLICT,
+
+    /** Invite token has expired past `expiresAtEpochMs` (HTTP 409 / 410). */
+    INVITE_EXPIRED,
+
+    /** Invite token was explicitly revoked (HTTP 409 / 410). */
+    INVITE_REVOKED,
+
+    /** Invite token has reached its `maxUses` limit (HTTP 409). */
+    INVITE_MAX_USES_REACHED,
+
+    /** Actor is already an active member of the room when redeeming an invite (HTTP 409). */
+    ALREADY_ROOM_MEMBER,
+
+    /** Attempted to create a settlement where `payerUserId == payeeUserId` (HTTP 422 / 400). */
+    SELF_SETTLEMENT_NOT_ALLOWED,
+
+    /** Attempted to mutate or delete a card marked as an immutable record (HTTP 409). */
+    CARD_IMMUTABLE_RECORD,
+
+    /** Attempted to mutate a settlement already closed/marked as immutable (HTTP 409). */
+    SETTLEMENT_IMMUTABLE_RECORD,
 }
 
 /**

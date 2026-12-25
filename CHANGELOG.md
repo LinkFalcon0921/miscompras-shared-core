@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+- **`:shared-models` (`com.miscompras.core.models`):**
+  - Nuevo enum `MemberStatus` (`ACTIVE`, `REMOVED`).
+  - Nuevos DTOs compartidos `@Serializable`: `SettlementDto`, `RoomInviteSummaryDto` (Zero-Knowledge, sin `tokenHash`) y `ValidationViolation` (con invariantes no-vacíos).
+  - Campo retrocompatible `version: Long = 1L` (`@SerialName("version")`) en `RoomSummaryDto` y `CardDto` para optimistic locking.
+- **`:shared-contracts` (`com.miscompras.core.contracts`, `com.miscompras.core.contracts.domain`):**
+  - Nuevos valores granulares en `ApiErrorCode`: `OPTIMISTIC_LOCK_CONFLICT`, `INVITE_EXPIRED`, `INVITE_REVOKED`, `INVITE_MAX_USES_REACHED`, `ALREADY_ROOM_MEMBER`, `SELF_SETTLEMENT_NOT_ALLOWED`, `CARD_IMMUTABLE_RECORD`, `SETTLEMENT_IMMUTABLE_RECORD`.
+  - Nueva constante de cabecera `ApiHeaders.REQUEST_ID` (`"X-Request-Id"`).
+  - Nuevos DTOs wire de settlements, invitaciones, optimistic locking y restore: `CreateSettlementRequest`, `UpdateSettlementRequest`, `SettlementResponse`, `ListSettlementsResponse`, `CreatedInviteResponse`, `ListInvitesResponse`, `RestoreRoomRequest`, `RestoreCardRequest`, `UpdateCardPayloadRequest`.
+  - Nuevos contratos de dominio: `LifecyclePolicyConfig`, `LifecyclePolicyValidator` y método `SettlementCalculator.validateSettlementParties`.
+- **`:shared-domain` (`com.miscompras.core.domain`):**
+  - Nueva implementación pura KMP `DefaultLifecyclePolicyValidator` (usando `nowEpochMs: Long` explícito) y soporte de `validateSettlementParties` en `DefaultSettlementCalculator`.
+- **Pruebas:** suites Kotest `DomainSyncModelsTest`, `DomainSyncContractsTest` y `LifecycleAndSettlementPolicyTest`.
+
 ## [0.2.3] - 2026-12-24
 
 ### Added

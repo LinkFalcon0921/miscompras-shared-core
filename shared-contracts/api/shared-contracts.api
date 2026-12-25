@@ -1,5 +1,7 @@
 public final class com/miscompras/core/contracts/ApiErrorCode : java/lang/Enum {
 	public static final field ACCOUNT_DELETION_REQUIRES_OWNERSHIP_TRANSFER Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field ALREADY_ROOM_MEMBER Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field CARD_IMMUTABLE_RECORD Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field CLIENT_ATTESTATION_FAILED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field CLOUD_BACKUP_DISABLED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field CONFLICT_DELETE_WINS Lcom/miscompras/core/contracts/ApiErrorCode;
@@ -12,9 +14,13 @@ public final class com/miscompras/core/contracts/ApiErrorCode : java/lang/Enum {
 	public static final field INVALID_PAYLOAD Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVALID_PAYMENT_AMOUNT Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVALID_STATE_TRANSITION Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field INVITE_EXPIRED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVITE_EXPIRED_OR_REVOKED Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field INVITE_MAX_USES_REACHED Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field INVITE_REVOKED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field MEMBERSHIP_EXPIRED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field NOT_FOUND Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field OPTIMISTIC_LOCK_CONFLICT Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field PAYLOAD_BYTE_LIMIT_EXCEEDED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field PAYMENT_METHOD_REQUIRED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field QUOTA_LIMIT_REACHED Lcom/miscompras/core/contracts/ApiErrorCode;
@@ -23,7 +29,9 @@ public final class com/miscompras/core/contracts/ApiErrorCode : java/lang/Enum {
 	public static final field ROOM_DELETED_READ_ONLY Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field ROOM_DELETE_CONDITION_NOT_MET Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field ROOM_IMMUTABLE_RECORD Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field SELF_SETTLEMENT_NOT_ALLOWED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field SERVICE_UNAVAILABLE Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field SETTLEMENT_IMMUTABLE_RECORD Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field SETTLEMENT_UNBALANCED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field UNAUTHORIZED Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field VALIDATION_ERROR Lcom/miscompras/core/contracts/ApiErrorCode;
@@ -77,6 +85,7 @@ public final class com/miscompras/core/contracts/ApiHeaders {
 	public static final field CORRELATION_ID Ljava/lang/String;
 	public static final field IDEMPOTENCY_KEY Ljava/lang/String;
 	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiHeaders;
+	public static final field REQUEST_ID Ljava/lang/String;
 }
 
 public final class com/miscompras/core/contracts/ApiLimits {
@@ -382,6 +391,66 @@ public final synthetic class com/miscompras/core/contracts/CreateRoomResponse$$s
 }
 
 public final class com/miscompras/core/contracts/CreateRoomResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/CreateSettlementRequest {
+	public static final field Companion Lcom/miscompras/core/contracts/CreateSettlementRequest$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lcom/miscompras/core/models/EncryptedEnvelope;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lcom/miscompras/core/models/EncryptedEnvelope;)Lcom/miscompras/core/contracts/CreateSettlementRequest;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/CreateSettlementRequest;Ljava/lang/String;Ljava/lang/String;Lcom/miscompras/core/models/EncryptedEnvelope;ILjava/lang/Object;)Lcom/miscompras/core/contracts/CreateSettlementRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncryptedSummary ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun getPayeeUserId ()Ljava/lang/String;
+	public final fun getPayerUserId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/CreateSettlementRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/CreateSettlementRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/CreateSettlementRequest;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/CreateSettlementRequest;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/CreateSettlementRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/CreatedInviteResponse {
+	public static final field Companion Lcom/miscompras/core/contracts/CreatedInviteResponse$Companion;
+	public fun <init> (Lcom/miscompras/core/models/RoomInviteSummaryDto;Ljava/lang/String;)V
+	public final fun component1 ()Lcom/miscompras/core/models/RoomInviteSummaryDto;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lcom/miscompras/core/models/RoomInviteSummaryDto;Ljava/lang/String;)Lcom/miscompras/core/contracts/CreatedInviteResponse;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/CreatedInviteResponse;Lcom/miscompras/core/models/RoomInviteSummaryDto;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/CreatedInviteResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getInvite ()Lcom/miscompras/core/models/RoomInviteSummaryDto;
+	public final fun getRawToken ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/CreatedInviteResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/CreatedInviteResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/CreatedInviteResponse;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/CreatedInviteResponse;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/CreatedInviteResponse$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -772,6 +841,60 @@ public final synthetic class com/miscompras/core/contracts/InitialCardDraftDto$$
 }
 
 public final class com/miscompras/core/contracts/InitialCardDraftDto$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/ListInvitesResponse {
+	public static final field Companion Lcom/miscompras/core/contracts/ListInvitesResponse$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/miscompras/core/contracts/ListInvitesResponse;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/ListInvitesResponse;Ljava/util/List;ILjava/lang/Object;)Lcom/miscompras/core/contracts/ListInvitesResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItems ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/ListInvitesResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/ListInvitesResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/ListInvitesResponse;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/ListInvitesResponse;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/ListInvitesResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/ListSettlementsResponse {
+	public static final field Companion Lcom/miscompras/core/contracts/ListSettlementsResponse$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/miscompras/core/contracts/ListSettlementsResponse;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/ListSettlementsResponse;Ljava/util/List;ILjava/lang/Object;)Lcom/miscompras/core/contracts/ListSettlementsResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItems ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/ListSettlementsResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/ListSettlementsResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/ListSettlementsResponse;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/ListSettlementsResponse;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/ListSettlementsResponse$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -1247,6 +1370,60 @@ public final synthetic class com/miscompras/core/contracts/RequestMediaUploadRes
 }
 
 public final class com/miscompras/core/contracts/RequestMediaUploadResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RestoreCardRequest {
+	public static final field Companion Lcom/miscompras/core/contracts/RestoreCardRequest$Companion;
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/miscompras/core/contracts/RestoreCardRequest;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/RestoreCardRequest;JILjava/lang/Object;)Lcom/miscompras/core/contracts/RestoreCardRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpectedVersion ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/RestoreCardRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/RestoreCardRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/RestoreCardRequest;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/RestoreCardRequest;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RestoreCardRequest$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RestoreRoomRequest {
+	public static final field Companion Lcom/miscompras/core/contracts/RestoreRoomRequest$Companion;
+	public fun <init> (J)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/miscompras/core/contracts/RestoreRoomRequest;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/RestoreRoomRequest;JILjava/lang/Object;)Lcom/miscompras/core/contracts/RestoreRoomRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getExpectedVersion ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/RestoreRoomRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/RestoreRoomRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/RestoreRoomRequest;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/RestoreRoomRequest;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/RestoreRoomRequest$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2342,6 +2519,33 @@ public final class com/miscompras/core/contracts/SetMemberRoleResponse$Companion
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/miscompras/core/contracts/SettlementResponse {
+	public static final field Companion Lcom/miscompras/core/contracts/SettlementResponse$Companion;
+	public fun <init> (Lcom/miscompras/core/models/SettlementDto;)V
+	public final fun component1 ()Lcom/miscompras/core/models/SettlementDto;
+	public final fun copy (Lcom/miscompras/core/models/SettlementDto;)Lcom/miscompras/core/contracts/SettlementResponse;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/SettlementResponse;Lcom/miscompras/core/models/SettlementDto;ILjava/lang/Object;)Lcom/miscompras/core/contracts/SettlementResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getSettlement ()Lcom/miscompras/core/models/SettlementDto;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/SettlementResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/SettlementResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/SettlementResponse;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/SettlementResponse;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/SettlementResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class com/miscompras/core/contracts/StartCheckoutRequest {
 	public static final field Companion Lcom/miscompras/core/contracts/StartCheckoutRequest$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
@@ -2457,6 +2661,35 @@ public final synthetic class com/miscompras/core/contracts/TransitionRoomStateRe
 }
 
 public final class com/miscompras/core/contracts/TransitionRoomStateResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/UpdateCardPayloadRequest {
+	public static final field Companion Lcom/miscompras/core/contracts/UpdateCardPayloadRequest$Companion;
+	public fun <init> (JLcom/miscompras/core/models/EncryptedEnvelope;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun copy (JLcom/miscompras/core/models/EncryptedEnvelope;)Lcom/miscompras/core/contracts/UpdateCardPayloadRequest;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/UpdateCardPayloadRequest;JLcom/miscompras/core/models/EncryptedEnvelope;ILjava/lang/Object;)Lcom/miscompras/core/contracts/UpdateCardPayloadRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncryptedEnvelope ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun getExpectedVersion ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/UpdateCardPayloadRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/UpdateCardPayloadRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/UpdateCardPayloadRequest;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/UpdateCardPayloadRequest;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/UpdateCardPayloadRequest$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2631,6 +2864,40 @@ public final synthetic class com/miscompras/core/contracts/UpdateRoomMetadataRes
 }
 
 public final class com/miscompras/core/contracts/UpdateRoomMetadataResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/UpdateSettlementRequest {
+	public static final field Companion Lcom/miscompras/core/contracts/UpdateSettlementRequest$Companion;
+	public fun <init> (JLcom/miscompras/core/models/MemberPaymentStatus;Lcom/miscompras/core/models/EncryptedEnvelope;Ljava/lang/Boolean;)V
+	public synthetic fun <init> (JLcom/miscompras/core/models/MemberPaymentStatus;Lcom/miscompras/core/models/EncryptedEnvelope;Ljava/lang/Boolean;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun component2 ()Lcom/miscompras/core/models/MemberPaymentStatus;
+	public final fun component3 ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun component4 ()Ljava/lang/Boolean;
+	public final fun copy (JLcom/miscompras/core/models/MemberPaymentStatus;Lcom/miscompras/core/models/EncryptedEnvelope;Ljava/lang/Boolean;)Lcom/miscompras/core/contracts/UpdateSettlementRequest;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/UpdateSettlementRequest;JLcom/miscompras/core/models/MemberPaymentStatus;Lcom/miscompras/core/models/EncryptedEnvelope;Ljava/lang/Boolean;ILjava/lang/Object;)Lcom/miscompras/core/contracts/UpdateSettlementRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEncryptedSummary ()Lcom/miscompras/core/models/EncryptedEnvelope;
+	public final fun getExpectedVersion ()J
+	public final fun getMarkImmutable ()Ljava/lang/Boolean;
+	public final fun getPaymentStatus ()Lcom/miscompras/core/models/MemberPaymentStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/UpdateSettlementRequest$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/UpdateSettlementRequest$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/UpdateSettlementRequest;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/UpdateSettlementRequest;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/UpdateSettlementRequest$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
@@ -2880,6 +3147,25 @@ public abstract interface class com/miscompras/core/contracts/domain/InvitePolic
 	public abstract fun validateInviteRedemption (Lcom/miscompras/core/models/InviteAuditDto;ZLkotlin/time/Instant;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 }
 
+public final class com/miscompras/core/contracts/domain/LifecyclePolicyConfig {
+	public fun <init> ()V
+	public fun <init> (J)V
+	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()J
+	public final fun copy (J)Lcom/miscompras/core/contracts/domain/LifecyclePolicyConfig;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/domain/LifecyclePolicyConfig;JILjava/lang/Object;)Lcom/miscompras/core/contracts/domain/LifecyclePolicyConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRestoreCooldownMs ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/miscompras/core/contracts/domain/LifecyclePolicyValidator {
+	public abstract fun canMutateRoom (ZZ)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public abstract fun canRestore (ZLjava/lang/Long;J)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public abstract fun computeRestoreCooldownUntilEpochMs (J)J
+}
+
 public abstract interface class com/miscompras/core/contracts/domain/ModerationPolicy {
 	public abstract fun evaluate (Ljava/lang/String;Ljava/util/Collection;)Lcom/miscompras/core/contracts/domain/ModerationResult;
 }
@@ -2965,6 +3251,7 @@ public abstract interface class com/miscompras/core/contracts/domain/SettlementC
 	public abstract fun isSettlementBalanced (Lcom/miscompras/core/models/RoomSettlementContent;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 	public abstract fun splitEvenly (JLjava/util/List;)Ljava/util/List;
 	public abstract fun validateCheckoutInput (JLcom/miscompras/core/models/PaymentMethodType;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public abstract fun validateSettlementParties (Ljava/lang/String;Ljava/lang/String;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 }
 
 public abstract interface class com/miscompras/core/contracts/domain/TextSanitizer {
