@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+### Added
+- **`:shared-contracts` (`com.miscompras.core.contracts`):**
+  - Nuevo código `ApiErrorCode.IDEMPOTENCY_IN_PROGRESS` (petición concurrente con la misma `Idempotency-Key` aún en ejecución; respuesta HTTP `409 Conflict` con `Retry-After`), manteniendo intacto `ApiErrorCode.IDEMPOTENCY_CONFLICT`.
+  - Nueva constante de cabecera `ApiHeaders.RETRY_AFTER` (`"Retry-After"`), manteniendo intacta `ApiHeaders.IDEMPOTENCY_KEY`.
+- **Pruebas:** casos Kotest en `DomainSyncContractsTest` verificando la presencia y serialización JSON de `ApiErrorCode.IDEMPOTENCY_IN_PROGRESS` y la constante `ApiHeaders.RETRY_AFTER`.
+
 ## [0.3.1] - 2026-12-25
 
 ### Changed

@@ -7,6 +7,9 @@ object ApiHeaders {
     /** Mandatory UUID v4 header ensuring at-most-once execution on mutating endpoints. */
     const val IDEMPOTENCY_KEY: String = "Idempotency-Key"
 
+    /** Standard HTTP header indicating how long (in seconds) a client should wait before retrying. */
+    const val RETRY_AFTER: String = "Retry-After"
+
     /** Device/app integrity attestation token header. */
     const val CLIENT_ATTESTATION: String = "X-Client-Attestation"
 
