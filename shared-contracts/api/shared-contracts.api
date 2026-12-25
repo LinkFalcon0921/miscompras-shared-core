@@ -9,6 +9,7 @@ public final class com/miscompras/core/contracts/ApiErrorCode : java/lang/Enum {
 	public static final field FORBIDDEN Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field FORBIDDEN_NOT_OWNER Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field IDEMPOTENCY_CONFLICT Lcom/miscompras/core/contracts/ApiErrorCode;
+	public static final field IDEMPOTENCY_IN_PROGRESS Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INTERNAL_ERROR Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVALID_ENCRYPTED_ENVELOPE Lcom/miscompras/core/contracts/ApiErrorCode;
 	public static final field INVALID_PAYLOAD Lcom/miscompras/core/contracts/ApiErrorCode;
@@ -86,6 +87,7 @@ public final class com/miscompras/core/contracts/ApiHeaders {
 	public static final field IDEMPOTENCY_KEY Ljava/lang/String;
 	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiHeaders;
 	public static final field REQUEST_ID Ljava/lang/String;
+	public static final field RETRY_AFTER Ljava/lang/String;
 }
 
 public final class com/miscompras/core/contracts/ApiLimits {
