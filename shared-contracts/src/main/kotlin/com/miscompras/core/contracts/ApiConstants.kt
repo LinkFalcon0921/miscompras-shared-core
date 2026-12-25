@@ -27,6 +27,9 @@ object ApiHeaders {
 
     /** Standard SSE reconnection header carrying the last received event identifier. */
     const val LAST_EVENT_ID: String = "Last-Event-ID"
+
+    /** Observability header set to `"true"` when a response was replayed from the idempotency cache. */
+    const val IDEMPOTENCY_REPLAYED: String = "X-Idempotency-Replayed"
 }
 
 /**
@@ -35,6 +38,18 @@ object ApiHeaders {
 object ApiQueryParams {
     /** Exclusive lower-bound sequence cursor used to resume timeline queries or SSE streams. */
     const val AFTER_SEQUENCE: String = "afterSequence"
+
+    /** Maximum number of items requested in a paginated list or timeline query. */
+    const val LIMIT: String = "limit"
+
+    /** Boolean flag requesting inclusion of soft-deleted records in list queries. */
+    const val INCLUDE_DELETED: String = "includeDeleted"
+
+    /** Optimistic lock version passed as a query parameter on delete operations. */
+    const val EXPECTED_VERSION: String = "expectedVersion"
+
+    /** Optional filter by member or settlement payment status. */
+    const val PAYMENT_STATUS: String = "paymentStatus"
 }
 
 /**
@@ -111,16 +126,27 @@ object ApiRoutes {
 
     const val ROOMS: String = "/v1/rooms"
     const val ROOM_BY_ID: String = "/v1/rooms/{roomId}"
+    const val ROOM_RESTORE: String = "/v1/rooms/{roomId}/restore"
     const val ROOM_STATE: String = "/v1/rooms/{roomId}/state"
+    const val ROOM_MEMBERS: String = "/v1/rooms/{roomId}/members"
+    const val ROOM_MEMBER_BY_ID: String = "/v1/rooms/{roomId}/members/{userId}"
+    const val ROOM_MEMBER_ROLES: String = "/v1/rooms/{roomId}/members/{userId}/roles"
+    const val ROOM_MEMBER_PAYMENT: String = "/v1/rooms/{roomId}/members/{userId}/payment"
     const val ROOM_INVITES: String = "/v1/rooms/{roomId}/invites"
-    const val ROOM_INVITE_REDEEM: String = "/v1/rooms/{roomId}/invites/redeem"
+    const val ROOM_INVITE_BY_ID: String = "/v1/rooms/{roomId}/invites/{inviteId}"
+    const val INVITE_REDEEM: String = "/v1/invites/redeem"
     const val ROOM_MEMBER_ROLE: String = "/v1/rooms/{roomId}/members/role"
     const val ROOM_NOTIFICATION_PREFS: String = "/v1/rooms/{roomId}/notifications"
 
     const val ROOM_CARDS: String = "/v1/rooms/{roomId}/cards"
+    const val ROOM_CARD_BY_ID: String = "/v1/rooms/{roomId}/cards/{cardId}"
+    const val ROOM_CARD_RESTORE: String = "/v1/rooms/{roomId}/cards/{cardId}/restore"
     const val CARD_STATE: String = "/v1/rooms/{roomId}/cards/{cardId}/state"
     const val CARD_PING: String = "/v1/rooms/{roomId}/cards/{cardId}/pings"
     const val CARD_PING_REPLY: String = "/v1/rooms/{roomId}/cards/{cardId}/pings/{pingId}/reply"
+
+    const val ROOM_SETTLEMENTS: String = "/v1/rooms/{roomId}/settlements"
+    const val ROOM_SETTLEMENT_BY_ID: String = "/v1/rooms/{roomId}/settlements/{settlementId}"
 
     const val MEDIA_UPLOAD: String = "/v1/rooms/{roomId}/media/upload"
     const val MEDIA_DOWNLOAD: String = "/v1/rooms/{roomId}/media/{blobId}/download"
