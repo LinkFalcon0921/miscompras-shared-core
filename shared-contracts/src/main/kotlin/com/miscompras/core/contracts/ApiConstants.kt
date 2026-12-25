@@ -24,6 +24,31 @@ object ApiHeaders {
 
     /** Standard Bearer JWT authorization header. */
     const val AUTHORIZATION: String = "Authorization"
+
+    /** Standard SSE reconnection header carrying the last received event identifier. */
+    const val LAST_EVENT_ID: String = "Last-Event-ID"
+}
+
+/**
+ * Standard query parameter names exchanged across REST and SSE endpoints.
+ */
+object ApiQueryParams {
+    /** Exclusive lower-bound sequence cursor used to resume timeline queries or SSE streams. */
+    const val AFTER_SEQUENCE: String = "afterSequence"
+}
+
+/**
+ * Standard Server-Sent Events (SSE) `event:` frame names emitted on [ApiRoutes.ROOM_STREAM].
+ */
+object SseEventNames {
+    /** Encrypted timeline event envelope ([RealtimeEventEnvelope]). */
+    const val TIMELINE_EVENT: String = "timeline_event"
+
+    /** Periodic keep-alive heartbeat frame ([RealtimeHeartbeatPayload]). */
+    const val HEARTBEAT: String = "heartbeat"
+
+    /** Notification that the client cursor fell behind and must resync ([RealtimeResyncRequiredPayload]). */
+    const val RESYNC_REQUIRED: String = "resync_required"
 }
 
 /**
