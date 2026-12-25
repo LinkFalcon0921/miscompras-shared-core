@@ -12,11 +12,13 @@ import com.miscompras.core.models.MediaRef
 import com.miscompras.core.models.MemberPaymentStatus
 import com.miscompras.core.models.MembershipType
 import com.miscompras.core.models.OwnUserProfileDto
+import com.miscompras.core.models.RoomInviteSummaryDto
 import com.miscompras.core.models.RoomLifecycleMode
 import com.miscompras.core.models.RoomMemberDto
 import com.miscompras.core.models.RoomPermissionRole
 import com.miscompras.core.models.RoomState
 import com.miscompras.core.models.RoomSummaryDto
+import com.miscompras.core.models.SettlementDto
 import com.miscompras.core.models.TimelineEntryDto
 import com.miscompras.core.models.UserPreferencesDto
 import kotlinx.serialization.SerialName
@@ -582,4 +584,74 @@ data class FinalizeCheckoutResponse(
     val roomState: RoomState,
     @SerialName("sequence_number")
     val sequenceNumber: Long,
+)
+
+// --- Domain Sync Contracts (Settlements, Invites, Optimistic Locking & Restore) ---
+
+@Serializable
+data class CreateSettlementRequest(
+    @SerialName("payer_user_id")
+    val payerUserId: String,
+    @SerialName("payee_user_id")
+    val payeeUserId: String,
+    @SerialName("encrypted_summary")
+    val encryptedSummary: EncryptedEnvelope,
+)
+
+@Serializable
+data class UpdateSettlementRequest(
+    @SerialName("expected_version")
+    val expectedVersion: Long,
+    @SerialName("payment_status")
+    val paymentStatus: MemberPaymentStatus? = null,
+    @SerialName("encrypted_summary")
+    val encryptedSummary: EncryptedEnvelope? = null,
+    @SerialName("mark_immutable")
+    val markImmutable: Boolean? = null,
+)
+
+@Serializable
+data class SettlementResponse(
+    @SerialName("settlement")
+    val settlement: SettlementDto,
+)
+
+@Serializable
+data class ListSettlementsResponse(
+    @SerialName("items")
+    val items: List<SettlementDto>,
+)
+
+@Serializable
+data class CreatedInviteResponse(
+    @SerialName("invite")
+    val invite: RoomInviteSummaryDto,
+    @SerialName("raw_token")
+    val rawToken: String,
+)
+
+@Serializable
+data class ListInvitesResponse(
+    @SerialName("items")
+    val items: List<RoomInviteSummaryDto>,
+)
+
+@Serializable
+data class RestoreRoomRequest(
+    @SerialName("expected_version")
+    val expectedVersion: Long,
+)
+
+@Serializable
+data class RestoreCardRequest(
+    @SerialName("expected_version")
+    val expectedVersion: Long,
+)
+
+@Serializable
+data class UpdateCardPayloadRequest(
+    @SerialName("expected_version")
+    val expectedVersion: Long,
+    @SerialName("encrypted_envelope")
+    val encryptedEnvelope: EncryptedEnvelope,
 )

@@ -140,6 +140,43 @@ interface EnvelopeValidator {
     fun validateMediaBlobSize(byteLength: Long): PolicyDecision
 }
 
+/**
+ * Pure KMP validator for room/card lifecycle mutations and soft-delete restore cooldowns.
+ *
+ * Receives `nowEpochMs` explicitly so both Backend and Mobile evaluate identical rules
+ * without coupling to platform clocks.
+ */
+interface LifecyclePolicyValidator {
+    /**
+     * Evaluates whether a soft-deleted entity can be restored at [nowEpochMs].
+     *
+     * @return [PolicyDecision.Allowed] if deleted and cooldown has elapsed, or
+     * [PolicyDecision.Denied] with `INVALID_STATE_TRANSITION` (not deleted) or
+     * `RESTORE_COOLDOWN_ACTIVE` (cooldown still active).
+     */
+    fun canRestore(
+        isDeleted: Boolean,
+        restoreCooldownUntilEpochMs: Long?,
+        nowEpochMs: Long,
+    ): PolicyDecision
+
+    /**
+     * Evaluates whether a room may accept mutations based on its immutability and tombstone flags.
+     *
+     * @return [PolicyDecision.Allowed] if mutable, or [PolicyDecision.Denied] with
+     * `ROOM_IMMUTABLE_RECORD` or `ROOM_DELETED_READ_ONLY`.
+     */
+    fun canMutateRoom(
+        isImmutableRecord: Boolean,
+        isDeleted: Boolean,
+    ): PolicyDecision
+
+    /**
+     * Computes the epoch timestamp (ms) until which restore is blocked after a soft-delete.
+     */
+    fun computeRestoreCooldownUntilEpochMs(deletedAtEpochMs: Long): Long
+}
+
 interface ModerationPolicy {
     fun evaluate(
         text: String,
@@ -236,6 +273,11 @@ interface OfflineReconciler {
 }
 
 interface SettlementCalculator {
+    fun validateSettlementParties(
+        payerUserId: String,
+        payeeUserId: String,
+    ): PolicyDecision
+
     fun validateCheckoutInput(
         totalAmountMinor: Long,
         paymentMethodType: PaymentMethodType?,
