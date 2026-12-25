@@ -87,7 +87,24 @@ Ningún PR con cambios de código podrá aprobarse ni mergearse si `version` en 
 
 ---
 
-## 7. Protocolo Antes de Editar
+## 7. Regla "Shared-Core First" y Frontera de Módulos (Guardrail de Core)
+
+Espejo normativo de la regla **"Shared-Core First" por Versión** adoptada en `miscompras-backend-srv` para preparar la Fase 3 (REST + SSE) y la integración con Mobile (KMP):
+
+1. **Responsabilidad estricta por módulo:**
+   - **`:shared-models` (`com.miscompras.core.models`):** entidades/modelos de dominio compartidos, value objects y enums portables KMP (`@Serializable`, exclusivamente `String`, `Long` `*_epoch_ms`, `Int`, `Boolean` y colecciones estándar; prohibido `java.util.*`, `java.time.*`, Ktor, Exposed, JDBC o `java-jwt`).
+   - **`:shared-contracts` (`com.miscompras.core.contracts`, `com.miscompras.core.contracts.domain`):** todos los DTOs de red nuevos (`*Request`, `*Response`, `*Dto`), envelopes/payloads de eventos SSE (`RoomEventEnvelope`/`RoomEvent`), paginación por secuencia (`SequencePageRequest`/`SequencePageResult`), `ApiErrorCode`, constantes de protocolo (`ApiHeaders`, `ApiLimits`, `ApiRoutes`) e interfaces puras de dominio.
+   - **`:shared-domain` (`com.miscompras.core.domain`):** políticas puras de validación, máquinas de estado y ciclo de vida consumibles tanto por Backend como por Mobile (sin I/O ni relojes de plataforma).
+2. **Rechazo explícito de contaminación de servidor o cliente:**
+   - Prohibido aceptar en Core puertos de infraestructura (`*Repository`, `*Service`, `TransactionRunner`, `CachePort`, `TokenService`), configuraciones de servidor (`AppConfig`, `JwtConfig`), secretos o campos internos (`tokenHash`, `jti`, `SQLException`), respuestas operativas internas (`/health/*`) o dependencias de UI móvil.
+3. **Política de versionado y compatibilidad:**
+   - **`MINOR`** al añadir contratos públicos nuevos retrocompatibles; **`HOTFIX`** para correcciones, documentación normativa o ajustes internos sin expandir la API pública.
+   - En **`0.x`**: ajustes limpios documentados explícitamente en [CHANGELOG.md](./CHANGELOG.md). A partir de **`1.0.0`**: únicamente cambios aditivos + `@Deprecated` durante ventana de transición, o incremento **`MAJOR`**.
+   - **Publicación obligatoria:** toda nueva versión de `miscompras-shared-core` debe publicarse en GitHub Packages antes de que Backend o Mobile promuevan PRs que la consuman.
+
+---
+
+## 8. Protocolo Antes de Editar
 
 1. Leer los documentos enlazados que apliquen a la tarea.
 2. Si un cambio altera modelos, contratos o reglas compartidas, proponer primero el cambio en la especificación correspondiente y señalar su impacto en Mobile y Backend.

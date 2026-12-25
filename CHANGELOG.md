@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-25
+
+### Changed
+- **Gobernanza (`GEMINI.md`):** formalizada la regla espejo **"Shared-Core First" y Frontera de Módulos (Guardrail de Core)** fijando la responsabilidad estricta entre `:shared-models`, `:shared-contracts` y `:shared-domain`, el rechazo explícito de contaminación de servidor/cliente y la política de versionado/compatibilidad (`0.x` vs `1.0.0+`) en preparación para Fase 3 (REST + SSE) e integración Mobile (KMP).
+- **Auditoría de portabilidad (`0.3.0 → 0.3.1`):** verificada ausencia total de imports no portables (`java.util.*`, `java.time.*`, Ktor, Exposed, JDBC, `java-jwt`) en los tres módulos; sin cambios disruptivos de ABI respecto a `0.3.0`.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added
