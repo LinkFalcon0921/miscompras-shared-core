@@ -93,3 +93,9 @@ enum class PresenceStatus {
     OFFLINE,
     AWAY,
 }
+
+@Serializable
+enum class MemberStatus {
+    ACTIVE,
+    REMOVED,
+}

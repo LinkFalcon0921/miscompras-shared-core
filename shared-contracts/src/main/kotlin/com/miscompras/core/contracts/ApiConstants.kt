@@ -13,6 +13,9 @@ object ApiHeaders {
     /** End-to-end request correlation identifier propagated into logs and error responses. */
     const val CORRELATION_ID: String = "X-Correlation-Id"
 
+    /** Per-request unique identifier propagated across HTTP boundaries and structured logs. */
+    const val REQUEST_ID: String = "X-Request-Id"
+
     /** Client's last known room sequence number for differential offline reconciliation. */
     const val BASE_SEQUENCE_NUMBER: String = "X-Base-Sequence-Number"
 

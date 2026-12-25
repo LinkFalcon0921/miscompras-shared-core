@@ -59,6 +59,8 @@ data class RoomSummaryDto(
     val deletedByActorId: String? = null,
     @SerialName("counts")
     val counts: RoomCounts? = null,
+    @SerialName("version")
+    val version: Long = 1L,
 ) {
     val isDeleted: Boolean
         get() = deletedAtUtc != null
@@ -117,6 +119,8 @@ data class CardDto(
     val restoreCooldownUntil: String? = null,
     @SerialName("updated_at")
     val updatedAt: String,
+    @SerialName("version")
+    val version: Long = 1L,
 )
 
 @Serializable
@@ -236,3 +240,65 @@ data class BootstrapConfigDto(
     @SerialName("ttl_seconds")
     val ttlSeconds: Long,
 )
+
+@Serializable
+data class SettlementDto(
+    @SerialName("settlement_id")
+    val id: String,
+    @SerialName("room_id")
+    val roomId: String,
+    @SerialName("payer_user_id")
+    val payerUserId: String,
+    @SerialName("payee_user_id")
+    val payeeUserId: String,
+    @SerialName("payment_status")
+    val paymentStatus: MemberPaymentStatus,
+    @SerialName("encrypted_summary")
+    val encryptedSummary: EncryptedEnvelope,
+    @SerialName("is_immutable")
+    val isImmutable: Boolean = false,
+    @SerialName("created_at_epoch_ms")
+    val createdAtEpochMs: Long,
+    @SerialName("updated_at_epoch_ms")
+    val updatedAtEpochMs: Long,
+    @SerialName("settled_at_epoch_ms")
+    val settledAtEpochMs: Long? = null,
+    @SerialName("version")
+    val version: Long = 1L,
+)
+
+@Serializable
+data class RoomInviteSummaryDto(
+    @SerialName("invite_id")
+    val id: String,
+    @SerialName("room_id")
+    val roomId: String,
+    @SerialName("created_by_user_id")
+    val createdByUserId: String,
+    @SerialName("max_uses")
+    val maxUses: Int,
+    @SerialName("current_uses")
+    val currentUses: Int = 0,
+    @SerialName("expires_at_epoch_ms")
+    val expiresAtEpochMs: Long,
+    @SerialName("revoked_at_epoch_ms")
+    val revokedAtEpochMs: Long? = null,
+    @SerialName("created_at_epoch_ms")
+    val createdAtEpochMs: Long,
+)
+
+@Serializable
+data class ValidationViolation(
+    @SerialName("field")
+    val field: String,
+    @SerialName("code")
+    val code: String,
+    @SerialName("message")
+    val message: String,
+) {
+    init {
+        require(field.isNotBlank()) { "field must not be blank" }
+        require(code.isNotBlank()) { "code must not be blank" }
+        require(message.isNotBlank()) { "message must not be blank" }
+    }
+}
