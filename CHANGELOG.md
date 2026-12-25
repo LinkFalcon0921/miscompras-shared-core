@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+### Added
+- **`:shared-models` (`com.miscompras.core.models`):**
+  - Nuevos DTOs *wire* Zero-Knowledge oficiales para la API REST `0.6.0+` en [OperationalDtos.kt](shared-models/src/main/kotlin/com/miscompras/core/models/OperationalDtos.kt): `RoomDto`, `RoomMemberSummaryDto` (sin exponer `encryptedMemberKey` de terceros), `CardRecordDto` y `TimelineEventDto`, todos con timestamps `*EpochMs: Long`.
+- **`:shared-contracts` (`com.miscompras.core.contracts`):**
+  - Nuevas constantes en [ApiConstants.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/ApiConstants.kt):
+    - `ApiHeaders.IDEMPOTENCY_REPLAYED` (`"X-Idempotency-Replayed"`).
+    - `ApiQueryParams.LIMIT`, `INCLUDE_DELETED`, `EXPECTED_VERSION` y `PAYMENT_STATUS`.
+    - `ApiRoutes`: `ROOM_RESTORE`, `ROOM_MEMBERS`, `ROOM_MEMBER_BY_ID`, `ROOM_MEMBER_ROLES`, `ROOM_MEMBER_PAYMENT`, `ROOM_INVITE_BY_ID`, `INVITE_REDEEM` (`"/v1/invites/redeem"`), `ROOM_CARD_BY_ID`, `ROOM_CARD_RESTORE`, `ROOM_SETTLEMENTS` y `ROOM_SETTLEMENT_BY_ID`.
+  - Nuevos contratos REST unificados (sin `idempotency_key` ni `room_id` duplicados en el body, y sin `sequence_number` en respuestas de miembros) en [Contracts.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/Contracts.kt):
+    - **Rooms:** `CreateRoomRequest`, `UpdateRoomRequest`, `RoomResponse`, `ListRoomsResponse` (conservando `RestoreRoomRequest`).
+    - **Members:** `UpdateMemberRolesRequest`, `UpdateMemberPaymentRequest`, `RoomMemberResponse`, `ListRoomMembersResponse`.
+    - **Invites:** `CreateInviteRequest`, `RedeemInviteRequest`, `RedeemedInviteResponse` (conservando `CreatedInviteResponse` y `ListInvitesResponse`).
+    - **Cards:** `CreateCardPayloadRequest`, `CardResponse`, `ListCardsResponse` (conservando `UpdateCardPayloadRequest` y `RestoreCardRequest`).
+- **Pruebas:** nuevos casos Kotest de round-trip JSON en `DomainSyncModelsTest`, `ContractsSerializationTest` y `RestApiContractsTest`.
+
+### Changed
+- **Unificación limpia REST `0.x`:**
+  - En `ApiRoutes`, `ROOM_INVITE_REDEEM` (`"/v1/rooms/{roomId}/invites/redeem"`) fue reemplazado por `INVITE_REDEEM` (`"/v1/invites/redeem"`).
+  - En `Contracts.kt`, los contratos legacy de Rooms, Members, Invites y Cards (`InitialCardDraftDto`, `CreateRoomRequest` legacy, `CreateRoomResponse`, `UpdateRoomMetadataRequest`/`Response`, `TransitionRoomStateRequest`/`Response`, `DeleteRoomRequest`/`Response`, `CreateInviteTokenRequest`/`Response`, `RedeemInviteTokenRequest`/`Response`, `SetMemberRoleRequest`/`Response`, `CreateCardRequest`/`Response`) fueron reemplazados por los contratos unificados `0.6.0`.
+  - Los DTOs legacy en `:shared-models` (`RoomSummaryDto`, `RoomMemberDto`, `CardDto`, `TimelineEntryDto`, `InviteAuditDto`) y los contratos fuera de Fase 3.3 (Snapshot, Reconcile, Pings, Media, Checkout, Account) se conservan temporalmente intactos únicamente para soporte de `:shared-domain` hasta su migración dedicada.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

@@ -302,3 +302,105 @@ data class ValidationViolation(
         require(message.isNotBlank()) { "message must not be blank" }
     }
 }
+
+// --- Zero-Knowledge REST API DTOs (0.6.0+) ---
+
+@Serializable
+data class RoomDto(
+    @SerialName("room_id")
+    val id: String,
+    @SerialName("lifecycle_mode")
+    val lifecycleMode: RoomLifecycleMode,
+    @SerialName("owner_user_id")
+    val ownerUserId: String,
+    @SerialName("status")
+    val status: RoomState,
+    @SerialName("encrypted_metadata")
+    val encryptedMetadata: EncryptedEnvelope,
+    @SerialName("is_immutable")
+    val isImmutable: Boolean = false,
+    @SerialName("current_sequence")
+    val currentSequence: Long = 0L,
+    @SerialName("expires_at_epoch_ms")
+    val expiresAtEpochMs: Long? = null,
+    @SerialName("created_at_epoch_ms")
+    val createdAtEpochMs: Long,
+    @SerialName("updated_at_epoch_ms")
+    val updatedAtEpochMs: Long,
+    @SerialName("deleted_at_epoch_ms")
+    val deletedAtEpochMs: Long? = null,
+    @SerialName("restore_cooldown_until_epoch_ms")
+    val restoreCooldownUntilEpochMs: Long? = null,
+    @SerialName("version")
+    val version: Long = 1L,
+)
+
+@Serializable
+data class RoomMemberSummaryDto(
+    @SerialName("room_id")
+    val roomId: String,
+    @SerialName("user_id")
+    val userId: String,
+    @SerialName("permission_role")
+    val permissionRole: RoomPermissionRole,
+    @SerialName("operational_role")
+    val operationalRole: LiveOperationalRole,
+    @SerialName("payment_status")
+    val paymentStatus: MemberPaymentStatus,
+    @SerialName("payment_proof_blob_id")
+    val paymentProofBlobId: String? = null,
+    @SerialName("status")
+    val status: MemberStatus,
+    @SerialName("joined_at_epoch_ms")
+    val joinedAtEpochMs: Long,
+    @SerialName("updated_at_epoch_ms")
+    val updatedAtEpochMs: Long,
+)
+
+@Serializable
+data class CardRecordDto(
+    @SerialName("card_id")
+    val id: String,
+    @SerialName("room_id")
+    val roomId: String,
+    @SerialName("created_by_user_id")
+    val createdByUserId: String,
+    @SerialName("encrypted_envelope")
+    val encryptedEnvelope: EncryptedEnvelope,
+    @SerialName("envelope_byte_size")
+    val envelopeByteSize: Int,
+    @SerialName("schema_version")
+    val schemaVersion: Int,
+    @SerialName("is_immutable")
+    val isImmutable: Boolean = false,
+    @SerialName("created_at_epoch_ms")
+    val createdAtEpochMs: Long,
+    @SerialName("updated_at_epoch_ms")
+    val updatedAtEpochMs: Long,
+    @SerialName("deleted_at_epoch_ms")
+    val deletedAtEpochMs: Long? = null,
+    @SerialName("restore_cooldown_until_epoch_ms")
+    val restoreCooldownUntilEpochMs: Long? = null,
+    @SerialName("version")
+    val version: Long = 1L,
+)
+
+@Serializable
+data class TimelineEventDto(
+    @SerialName("event_id")
+    val id: String,
+    @SerialName("room_id")
+    val roomId: String,
+    @SerialName("actor_user_id")
+    val actorUserId: String,
+    @SerialName("sequence_number")
+    val sequenceNumber: Long,
+    @SerialName("event_type")
+    val eventType: String,
+    @SerialName("target_entity_id")
+    val targetEntityId: String? = null,
+    @SerialName("encrypted_payload")
+    val encryptedPayload: EncryptedEnvelope,
+    @SerialName("occurred_at_epoch_ms")
+    val occurredAtEpochMs: Long,
+)

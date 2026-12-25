@@ -3,47 +3,37 @@ package com.miscompras.core.contracts
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.CoreJson
 import com.miscompras.core.models.EncryptedEnvelope
-import com.miscompras.core.models.InviteDurationPreset
-import com.miscompras.core.models.MembershipType
 import com.miscompras.core.models.RoomLifecycleMode
 import io.kotest.assertions.json.shouldNotContainJsonKey
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
-import kotlin.time.Duration.Companion.minutes
 
 class ContractsSerializationTest :
     StringSpec({
         val env = EncryptedEnvelope(keyVersion = 1, nonce = "n1", ciphertext = "ct1", byteLength = 32)
 
-        "CreateRoomRequest with InitialCardDraftDto round-trips" {
+        "CreateRoomRequest round-trips with Zero-Knowledge 0.6.0 fields" {
             val req =
                 CreateRoomRequest(
-                    idempotencyKey = "idem-1",
-                    encryptedMetadata = env,
                     lifecycleMode = RoomLifecycleMode.MANUAL_CLOSE,
-                    initialCards =
-                        listOf(
-                            InitialCardDraftDto(
-                                clientCardId = "cc-1",
-                                encryptedPayload = env,
-                                pendingMediaUpload = true,
-                            ),
-                        ),
+                    encryptedMetadata = env,
+                    ownerEncryptedMemberKey = "enc-owner-key-v1",
+                    expiresAtEpochMs = 1_700_086_400_000L,
                 )
-            CoreJson.decodeFromString<CreateRoomRequest>(CoreJson.encodeToString(req)) shouldBe req
+            val json = CoreJson.encodeToString(req)
+            json.shouldNotContainJsonKey("idempotency_key")
+            json.shouldNotContainJsonKey("room_id")
+            CoreJson.decodeFromString<CreateRoomRequest>(json) shouldBe req
         }
 
-        "CreateInviteTokenRequest round-trips with standard and custom InviteDurationPreset" {
-            val req =
-                CreateInviteTokenRequest(
-                    idempotencyKey = "idem-2",
-                    roomId = "r1",
-                    linkDuration = InviteDurationPreset.FOUR_HOURS,
-                    maxUses = 5,
-                    membershipType = MembershipType.EPHEMERAL,
-                    accessDuration = InviteDurationPreset(45.minutes),
-                )
-            CoreJson.decodeFromString<CreateInviteTokenRequest>(CoreJson.encodeToString(req)) shouldBe req
+        "CreateInviteRequest round-trips with defaults and explicit values" {
+            val defaultReq = CreateInviteRequest()
+            defaultReq.maxUses shouldBe 1
+            defaultReq.ttlSeconds shouldBe 86_400L
+            CoreJson.decodeFromString<CreateInviteRequest>(CoreJson.encodeToString(defaultReq)) shouldBe defaultReq
+
+            val customReq = CreateInviteRequest(maxUses = 5, ttlSeconds = 3_600L)
+            CoreJson.decodeFromString<CreateInviteRequest>(CoreJson.encodeToString(customReq)) shouldBe customReq
         }
 
         "ReconcileOfflineBatch and UpsertSettlement round-trip" {
@@ -109,17 +99,5 @@ class ContractsSerializationTest :
             ).forEach { code ->
                 CoreJson.decodeFromString<ApiErrorCode>(CoreJson.encodeToString(code)) shouldBe code
             }
-        }
-
-        "DeleteRoomResponse round-trips with tombstone and payment preservation fields" {
-            val resp =
-                DeleteRoomResponse(
-                    acknowledged = true,
-                    deletedAtUtc = "2026-12-23T09:00:00.000Z",
-                    deletedByActorId = "owner-1",
-                    paymentStatePreserved = true,
-                    hasPendingPayments = true,
-                )
-            CoreJson.decodeFromString<DeleteRoomResponse>(CoreJson.encodeToString(resp)) shouldBe resp
         }
     })
