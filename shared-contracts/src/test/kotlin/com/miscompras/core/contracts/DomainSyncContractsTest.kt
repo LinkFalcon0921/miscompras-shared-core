@@ -45,8 +45,22 @@ class DomainSyncContractsTest :
                 createdAtEpochMs = 1_700_000_000_000L,
             )
 
-        test("ApiHeaders exposes REQUEST_ID constant") {
+        test("ApiHeaders exposes REQUEST_ID and RETRY_AFTER constants") {
             ApiHeaders.REQUEST_ID shouldBe "X-Request-Id"
+            ApiHeaders.IDEMPOTENCY_KEY shouldBe "Idempotency-Key"
+            ApiHeaders.RETRY_AFTER shouldBe "Retry-After"
+        }
+
+        test("IDEMPOTENCY_IN_PROGRESS serializes and round-trips in ApiErrorResponse") {
+            val response =
+                ApiErrorResponse(
+                    errorCode = ApiErrorCode.IDEMPOTENCY_IN_PROGRESS,
+                    message = "Request with this Idempotency-Key is currently in progress",
+                    retryable = true,
+                )
+            val encoded = CoreJson.encodeToString(ApiErrorResponse.serializer(), response)
+            encoded shouldContain "\"error_code\":\"IDEMPOTENCY_IN_PROGRESS\""
+            CoreJson.decodeFromString(ApiErrorResponse.serializer(), encoded) shouldBe response
         }
 
         test("new granular ApiErrorCode values round-trip in ApiErrorResponse") {

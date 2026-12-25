@@ -67,6 +67,9 @@ enum class ApiErrorCode {
     /** Reused idempotency key with conflicting parameters. */
     IDEMPOTENCY_CONFLICT,
 
+    /** Concurrent request with the same idempotency key is still in progress (HTTP 409 with `Retry-After`). */
+    IDEMPOTENCY_IN_PROGRESS,
+
     /** Missing, expired, or invalid authentication credentials (HTTP 401). */
     UNAUTHORIZED,
 
