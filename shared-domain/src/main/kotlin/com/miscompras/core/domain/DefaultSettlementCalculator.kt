@@ -11,6 +11,25 @@ import com.miscompras.core.models.RoomSettlementContent
 import com.miscompras.core.models.SettlementBalance
 
 class DefaultSettlementCalculator : SettlementCalculator {
+    override fun validateSettlementParties(
+        payerUserId: String,
+        payeeUserId: String,
+    ): PolicyDecision {
+        if (payerUserId.isBlank() || payeeUserId.isBlank()) {
+            return PolicyDecision.Denied(
+                errorCode = ApiErrorCode.VALIDATION_ERROR,
+                reason = "Both payerUserId and payeeUserId must be non-blank.",
+            )
+        }
+        if (payerUserId == payeeUserId) {
+            return PolicyDecision.Denied(
+                errorCode = ApiErrorCode.SELF_SETTLEMENT_NOT_ALLOWED,
+                reason = "payerUserId and payeeUserId must be different ($payerUserId).",
+            )
+        }
+        return PolicyDecision.Allowed
+    }
+
     override fun validateCheckoutInput(
         totalAmountMinor: Long,
         paymentMethodType: PaymentMethodType?,

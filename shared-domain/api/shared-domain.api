@@ -53,6 +53,15 @@ public final class com/miscompras/core/domain/DefaultInvitePolicy : com/miscompr
 	public fun validateInviteRedemption (Lcom/miscompras/core/models/InviteAuditDto;ZLkotlin/time/Instant;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 }
 
+public final class com/miscompras/core/domain/DefaultLifecyclePolicyValidator : com/miscompras/core/contracts/domain/LifecyclePolicyValidator {
+	public fun <init> ()V
+	public fun <init> (Lcom/miscompras/core/contracts/domain/LifecyclePolicyConfig;)V
+	public synthetic fun <init> (Lcom/miscompras/core/contracts/domain/LifecyclePolicyConfig;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun canMutateRoom (ZZ)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun canRestore (ZLjava/lang/Long;J)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun computeRestoreCooldownUntilEpochMs (J)J
+}
+
 public final class com/miscompras/core/domain/DefaultModerationPolicy : com/miscompras/core/contracts/domain/ModerationPolicy {
 	public fun <init> ()V
 	public fun <init> (Lcom/miscompras/core/contracts/domain/TextSanitizer;)V
@@ -85,6 +94,7 @@ public final class com/miscompras/core/domain/DefaultSettlementCalculator : com/
 	public fun isSettlementBalanced (Lcom/miscompras/core/models/RoomSettlementContent;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 	public fun splitEvenly (JLjava/util/List;)Ljava/util/List;
 	public fun validateCheckoutInput (JLcom/miscompras/core/models/PaymentMethodType;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+	public fun validateSettlementParties (Ljava/lang/String;Ljava/lang/String;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 }
 
 public final class com/miscompras/core/domain/DefaultTextSanitizer : com/miscompras/core/contracts/domain/TextSanitizer {
