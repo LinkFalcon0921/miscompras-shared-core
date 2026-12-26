@@ -3335,3 +3335,183 @@ public final class com/miscompras/core/contracts/domain/TextSanitizer$DefaultImp
 	public static synthetic fun truncateNotes$default (Lcom/miscompras/core/contracts/domain/TextSanitizer;Ljava/lang/String;IIILjava/lang/Object;)Ljava/lang/String;
 }
 
+public abstract interface class com/miscompras/core/contracts/flags/FeatureFlagEvaluator {
+	public abstract fun evaluate (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/models/FlagValue;
+	public abstract fun evaluateBoolean (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Z)Z
+	public abstract fun evaluateJson (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
+	public abstract fun evaluateLong (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;J)J
+	public abstract fun evaluateSnapshot (Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/models/FlagSnapshot;
+	public abstract fun evaluateString (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class com/miscompras/core/contracts/flags/FlagAccessError {
+	public abstract fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public abstract fun getCode ()Ljava/lang/String;
+	public abstract fun getFlagKey ()Ljava/lang/String;
+	public abstract fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public abstract fun getSafeMessage ()Ljava/lang/String;
+	public abstract fun isFallbackEligible ()Z
+	public fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public static synthetic fun toStandardErrorResponse$default (Lcom/miscompras/core/contracts/flags/FlagAccessError;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessError$DefaultImpls {
+	public static fun toStandardErrorResponse (Lcom/miscompras/core/contracts/flags/FlagAccessError;Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public static synthetic fun toStandardErrorResponse$default (Lcom/miscompras/core/contracts/flags/FlagAccessError;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessError$Ineligible : com/miscompras/core/contracts/flags/FlagAccessError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Ineligible;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/flags/FlagAccessError$Ineligible;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Ineligible;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public fun getCode ()Ljava/lang/String;
+	public fun getFlagKey ()Ljava/lang/String;
+	public fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public fun getSafeMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isFallbackEligible ()Z
+	public fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessError$Offline : com/miscompras/core/contracts/flags/FlagAccessError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Offline;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/flags/FlagAccessError$Offline;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Offline;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public fun getCode ()Ljava/lang/String;
+	public fun getFlagKey ()Ljava/lang/String;
+	public fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public fun getSafeMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isFallbackEligible ()Z
+	public fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessError$ProviderUnavailable : com/miscompras/core/contracts/flags/FlagAccessError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/FlagAccessError$ProviderUnavailable;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/flags/FlagAccessError$ProviderUnavailable;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/FlagAccessError$ProviderUnavailable;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public fun getCode ()Ljava/lang/String;
+	public fun getFlagKey ()Ljava/lang/String;
+	public fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public fun getSafeMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isFallbackEligible ()Z
+	public fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessError$Timeout : com/miscompras/core/contracts/flags/FlagAccessError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Timeout;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/flags/FlagAccessError$Timeout;Ljava/lang/String;Ljava/lang/Long;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Timeout;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public fun getCode ()Ljava/lang/String;
+	public fun getFlagKey ()Ljava/lang/String;
+	public fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public fun getSafeMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isFallbackEligible ()Z
+	public fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessError$Unauthorized : com/miscompras/core/contracts/flags/FlagAccessError {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Unauthorized;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/flags/FlagAccessError$Unauthorized;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/FlagAccessError$Unauthorized;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public fun getCode ()Ljava/lang/String;
+	public fun getFlagKey ()Ljava/lang/String;
+	public fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public fun getSafeMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun isFallbackEligible ()Z
+	public fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagAccessException : java/lang/RuntimeException {
+	public fun <init> (Lcom/miscompras/core/contracts/flags/FlagAccessError;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Lcom/miscompras/core/contracts/flags/FlagAccessError;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getError ()Lcom/miscompras/core/contracts/flags/FlagAccessError;
+	public final fun toStandardErrorResponse (Ljava/lang/String;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public static synthetic fun toStandardErrorResponse$default (Lcom/miscompras/core/contracts/flags/FlagAccessException;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+}
+
+public abstract interface class com/miscompras/core/contracts/flags/FlagContextValidator {
+	public abstract fun validate (Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagErrorCodes {
+	public static final field FLAG_INELIGIBLE Ljava/lang/String;
+	public static final field FLAG_OFFLINE Ljava/lang/String;
+	public static final field FLAG_PROVIDER_UNAVAILABLE Ljava/lang/String;
+	public static final field FLAG_TIMEOUT Ljava/lang/String;
+	public static final field FLAG_UNAUTHORIZED Ljava/lang/String;
+	public static final field INSTANCE Lcom/miscompras/core/contracts/flags/FlagErrorCodes;
+}
+
+public abstract interface class com/miscompras/core/contracts/flags/FlagProviderLink {
+	public static final field Companion Lcom/miscompras/core/contracts/flags/FlagProviderLink$Companion;
+	public abstract fun evaluate (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/models/FlagValue;
+	public abstract fun evaluateSnapshot (Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/models/FlagSnapshot;
+	public abstract fun getSourceName ()Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagProviderLink$Companion {
+	public final fun link (Lcom/miscompras/core/contracts/flags/FlagProviderLink;[Lcom/miscompras/core/contracts/flags/FlagProviderLink;)Lcom/miscompras/core/contracts/flags/FlagProviderLink;
+}
+
+public abstract interface class com/miscompras/core/contracts/flags/ScopedFlagManager {
+	public abstract fun childScope (Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/ScopedFlagManager;
+	public abstract fun getContext ()Lcom/miscompras/core/models/FlagEvaluationContext;
+	public abstract fun getJson (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
+	public abstract fun getLong (Ljava/lang/String;J)J
+	public static synthetic fun getLong$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;JILjava/lang/Object;)J
+	public abstract fun getScope ()Ljava/lang/String;
+	public abstract fun getString (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static synthetic fun getString$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun isEnabled (Ljava/lang/String;Z)Z
+	public static synthetic fun isEnabled$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public abstract fun snapshot ()Lcom/miscompras/core/models/FlagSnapshot;
+}
+
+public final class com/miscompras/core/contracts/flags/ScopedFlagManager$DefaultImpls {
+	public static synthetic fun getLong$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;JILjava/lang/Object;)J
+	public static synthetic fun getString$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun isEnabled$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;ZILjava/lang/Object;)Z
+}
+

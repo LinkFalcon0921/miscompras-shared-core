@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
+### Added
+- **`:shared-models` (`com.miscompras.core.models`):**
+  - Nuevos modelos puros KMP de Feature Flags en [FeatureFlagModels.kt](shared-models/src/main/kotlin/com/miscompras/core/models/FeatureFlagModels.kt):
+    - `enum class FlagPlatform` (`MOBILE`, `BACKEND`; sin `WEB`).
+    - `enum class FlagEnvironment` (`DEV`, `STAGING`, `PROD`).
+    - `sealed interface FlagValue` (`BooleanValue`, `StringValue`, `LongValue`, `JsonValue` respaldado por `JsonElement`) con `FlagValueSerializer` dedicado (`{"type": "...", "value": ...}`) inmune al discriminador global `event_type` de `CoreJson`.
+    - `data class FlagEvaluationContext` (solo metadatos operativos no sensibles, sin tokens, secretos ni `EncryptedEnvelope`).
+    - `@Serializable data class FlagSnapshot` (`environment`, `platform`, `revision`, `values`, `source` en `snake_case`).
+  - Vinculación aditiva `flagSnapshot: FlagSnapshot? = null` (`@SerialName("flag_snapshot")`) en `BootstrapConfigDto` (fuente-compatible bajo reglas `0.x`; `GetBootstrapConfigRequest` permanece intacto).
+- **`:shared-contracts` (`com.miscompras.core.contracts.flags`):**
+  - Taxonomía Zero-Knowledge de errores en [FlagAccessError.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/flags/FlagAccessError.kt): `FlagErrorCodes`, `sealed interface FlagAccessError` (`Offline`, `Timeout`, `Unauthorized`, `Ineligible`, `ProviderUnavailable`) y `FlagAccessException : RuntimeException` con proyección directa a `StandardErrorResponse` (`snake_case`, sin modificar `ApiErrorCode`, `ApiErrorResponse`, `StandardErrorResponse`, `StandardErrorCodes` ni `ErrorHandlerChainLink`).
+  - Contratos síncronos puros en [FeatureFlagContracts.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/flags/FeatureFlagContracts.kt): `FlagContextValidator`, `FeatureFlagEvaluator`, `ScopedFlagManager` y `FlagProviderLink` con cadena CoR inmutable `link(...)` con detección de ciclos y cortocircuito de seguridad en `Unauthorized`/`Ineligible`.
+  - Intencionalmente fuera de alcance en `0.7.0`: no se incluye `FlagChangeImpact` ni `FlagPlatform.WEB`; cada cliente decide cómo reaccionar ante cambios en `FlagSnapshot` / `revision`.
+- **`:shared-domain` (`com.miscompras.core.domain`):**
+  - Implementaciones puras SOLID (sin SDKs externos ni referencias literales a infraestructura o proveedores concretos en código de producción): `DefaultFlagContextValidator`, `DefaultFeatureFlagEvaluator`, `DefaultScopedFlagManager` (prefijo de namespace + contexto fijo + `childScope`), `SnapshotFlagProviderLink` y `DefaultFlagAccessErrorHandlerLink` (extendiendo `ErrorHandlerChainLink<C, StandardErrorResponse>`).
+- **Pruebas:** nuevas suites Kotest `FeatureFlagModelsTest`, `FeatureFlagContractsTest` y `FeatureFlagDomainTest` cubriendo serialización `snake_case`, proveedor mockeado `"unleash"` en cadena, propagación de excepciones tipadas, proyección a `StandardErrorResponse`, aislamiento `DEV`/`PROD` en `ScopedFlagManager` y validación Zero-Knowledge de contexto.
+
+### Deprecated
+- **`:shared-models` (`OperationalDtos.kt`):** `FeatureFlagsConfig` marcado como `@Deprecated` (retiro previsto en `0.8.x`/`0.9.x` tras migración de backend); su mapa de flags se reemplaza por `BootstrapConfigDto.flagSnapshot`, y `allowedInviteDurations` junto con `keyRotationOnEphemeralExpiry` deberán promoverse a campos dedicados de `BootstrapConfigDto` antes de su retiro.
+
 ## [0.6.1] - 2026-12-25
 
 ### Added
