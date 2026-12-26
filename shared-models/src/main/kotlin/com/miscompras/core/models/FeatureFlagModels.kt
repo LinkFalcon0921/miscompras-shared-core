@@ -28,6 +28,64 @@ enum class FlagPlatform {
 
     /** Backend API service (Ktor / JVM). */
     BACKEND,
+    ;
+
+    companion object {
+        /**
+         * Parses a case-insensitive wire/header/query platform string (`"MOBILE"`, `"BACKEND"`),
+         * returning `null` if blank or unrecognized.
+         */
+        fun fromWireOrNull(raw: String?): FlagPlatform? {
+            val normalized = raw?.trim().orEmpty()
+            if (normalized.isEmpty()) return null
+            return entries.firstOrNull { it.name.equals(normalized, ignoreCase = true) }
+        }
+    }
+}
+
+/**
+ * Canonical action-based prefix taxonomy for runtime feature flag keys, mapping each naming
+ * convention deterministically to its expected [FlagValueType].
+ */
+@Serializable
+enum class FlagActionPrefix(
+    val keyPrefix: String,
+    val envPrefix: String,
+    val propertyPrefix: String,
+    val expectedType: FlagValueType,
+) {
+    /** Boolean toggle flag (`is_*` / `IS_*` / `flags.is.*`). */
+    IS("is_", "IS_", "flags.is.", FlagValueType.BOOLEAN),
+
+    /** JSON list/array flag (`list_*` / `LIST_*` / `flags.list.*`). */
+    LIST("list_", "LIST_", "flags.list.", FlagValueType.JSON),
+
+    /** Structured JSON payload flag (`body_*` / `BODY_*` / `flags.body.*`). */
+    BODY("body_", "BODY_", "flags.body.", FlagValueType.JSON),
+
+    /** Integer counter/limit flag (`system_count_*` / `SYSTEM_COUNT_*` / `flags.system_count.*`). */
+    SYSTEM_COUNT("system_count_", "SYSTEM_COUNT_", "flags.system_count.", FlagValueType.LONG),
+
+    /** Text/copy flag (`text_*` / `TEXT_*` / `flags.text.*`). */
+    TEXT("text_", "TEXT_", "flags.text.", FlagValueType.STRING),
+
+    /** Mode/variant selector flag (`mode_*` / `MODE_*` / `flags.mode.*`). */
+    MODE("mode_", "MODE_", "flags.mode.", FlagValueType.STRING),
+    ;
+
+    companion object {
+        /**
+         * Matches a normalized or raw flag [key] against the known [keyPrefix] conventions,
+         * returning `null` when the key does not start with an action prefix.
+         */
+        fun matchByKey(key: String): FlagActionPrefix? {
+            val normalized = key.trim().lowercase()
+            if (normalized.isEmpty()) return null
+            return entries.firstOrNull {
+                normalized.startsWith(it.keyPrefix) && normalized.length > it.keyPrefix.length
+            }
+        }
+    }
 }
 
 /**

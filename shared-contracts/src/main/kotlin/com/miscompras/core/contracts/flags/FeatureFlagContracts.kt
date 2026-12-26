@@ -211,3 +211,54 @@ interface ScopedFlagManager {
 
     fun childScope(subScope: String): ScopedFlagManager
 }
+
+/**
+ * Factory port for creating [ScopedFlagManager] instances without coupling consumers to concrete
+ * `:shared-domain` implementations outside their composition root.
+ */
+interface ScopedFlagManagerFactory {
+    fun create(
+        scope: String,
+        context: FlagEvaluationContext,
+        separator: String? = null,
+        allowedKeys: Set<String> = emptySet(),
+    ): ScopedFlagManager
+}
+
+/**
+ * Pure port translating runtime environment names/aliases (e.g., `"development"`, `"qa"`,
+ * `"production"`) into canonical [com.miscompras.core.models.FlagEnvironment] values and back to
+ * configurable provider environment keys.
+ */
+interface FlagEnvironmentKeyMapper {
+    fun toFlagEnvironment(rawEnvironment: String?): com.miscompras.core.models.FlagEnvironment
+
+    fun toEnvironmentKey(environment: com.miscompras.core.models.FlagEnvironment): String
+}
+
+/**
+ * Pure parser converting raw string flag values (from properties, environment variables, or remote
+ * key-value payloads) into typed [FlagEntry] instances, recording invalid formats as
+ * [FlagEntry.Failed] with [FlagErrorCodes.FLAG_TYPE_MISMATCH] instead of failing the snapshot.
+ */
+interface FlagValueParser {
+    fun parse(
+        rawValue: String,
+        expectedType: FlagValueType,
+        source: String = DEFAULT_SOURCE,
+    ): FlagEntry
+
+    /**
+     * Infers the expected [FlagValueType] from [com.miscompras.core.models.FlagActionPrefix.matchByKey]
+     * and parses [rawValue], returning `null` if [key] does not match any action prefix.
+     */
+    fun parseByKey(
+        key: String,
+        rawValue: String,
+        source: String = DEFAULT_SOURCE,
+    ): FlagEntry?
+
+    companion object {
+        const val DEFAULT_SOURCE: String = "config"
+    }
+}

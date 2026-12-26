@@ -30,6 +30,12 @@ object ApiHeaders {
 
     /** Observability header set to `"true"` when a response was replayed from the idempotency cache. */
     const val IDEMPOTENCY_REPLAYED: String = "X-Idempotency-Replayed"
+
+    /** Optional header selecting the target [com.miscompras.core.models.FlagPlatform] on bootstrap config requests. */
+    const val FLAG_PLATFORM: String = "X-Flag-Platform"
+
+    /** Shared-secret header required when requesting `BACKEND` flags on `GET /v1/bootstrap/config`. */
+    const val BACKEND_BOOTSTRAP_SECRET: String = "X-Backend-Bootstrap-Secret"
 }
 
 /**
@@ -50,6 +56,9 @@ object ApiQueryParams {
 
     /** Optional filter by member or settlement payment status. */
     const val PAYMENT_STATUS: String = "paymentStatus"
+
+    /** Optional query parameter selecting the target [com.miscompras.core.models.FlagPlatform] on bootstrap config. */
+    const val PLATFORM: String = "platform"
 }
 
 /**

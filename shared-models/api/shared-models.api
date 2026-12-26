@@ -343,6 +343,28 @@ public final class com/miscompras/core/models/FeatureFlagsConfig$Companion {
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/miscompras/core/models/FlagActionPrefix : java/lang/Enum {
+	public static final field BODY Lcom/miscompras/core/models/FlagActionPrefix;
+	public static final field Companion Lcom/miscompras/core/models/FlagActionPrefix$Companion;
+	public static final field IS Lcom/miscompras/core/models/FlagActionPrefix;
+	public static final field LIST Lcom/miscompras/core/models/FlagActionPrefix;
+	public static final field MODE Lcom/miscompras/core/models/FlagActionPrefix;
+	public static final field SYSTEM_COUNT Lcom/miscompras/core/models/FlagActionPrefix;
+	public static final field TEXT Lcom/miscompras/core/models/FlagActionPrefix;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getEnvPrefix ()Ljava/lang/String;
+	public final fun getExpectedType ()Lcom/miscompras/core/models/FlagValueType;
+	public final fun getKeyPrefix ()Ljava/lang/String;
+	public final fun getPropertyPrefix ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/miscompras/core/models/FlagActionPrefix;
+	public static fun values ()[Lcom/miscompras/core/models/FlagActionPrefix;
+}
+
+public final class com/miscompras/core/models/FlagActionPrefix$Companion {
+	public final fun matchByKey (Ljava/lang/String;)Lcom/miscompras/core/models/FlagActionPrefix;
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public abstract interface class com/miscompras/core/models/FlagEntry {
 	public static final field Companion Lcom/miscompras/core/models/FlagEntry$Companion;
 }
@@ -456,6 +478,7 @@ public final class com/miscompras/core/models/FlagPlatform : java/lang/Enum {
 }
 
 public final class com/miscompras/core/models/FlagPlatform$Companion {
+	public final fun fromWireOrNull (Ljava/lang/String;)Lcom/miscompras/core/models/FlagPlatform;
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 

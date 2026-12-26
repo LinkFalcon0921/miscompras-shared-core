@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-26
+
+### Added
+- **`:shared-models` (`com.miscompras.core.models`):**
+  - `FlagPlatform.fromWireOrNull(raw: String?)` para parseo case-insensitive uniforme de `"MOBILE"` / `"BACKEND"` en headers y query params.
+  - Nuevo `enum class FlagActionPrefix` (`IS`, `LIST`, `BODY`, `SYSTEM_COUNT`, `TEXT`, `MODE`) con prefijos canónicos (`keyPrefix`, `envPrefix`, `propertyPrefix`), `expectedType: FlagValueType` y helper `matchByKey(key)`.
+- **`:shared-contracts` (`com.miscompras.core.contracts`, `com.miscompras.core.contracts.flags`):**
+  - Nuevas constantes wire en [ApiConstants.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/ApiConstants.kt): `ApiHeaders.FLAG_PLATFORM` (`"X-Flag-Platform"`), `ApiHeaders.BACKEND_BOOTSTRAP_SECRET` (`"X-Backend-Bootstrap-Secret"`) y `ApiQueryParams.PLATFORM` (`"platform"`).
+  - Nuevos puertos puros en [FeatureFlagContracts.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/flags/FeatureFlagContracts.kt): `ScopedFlagManagerFactory`, `FlagEnvironmentKeyMapper` y `FlagValueParser` (sin acoplamiento a `AppConfig`, `ConfigSource`, Koin ni Ktor).
+- **`:shared-domain` (`com.miscompras.core.domain`):**
+  - Implementaciones puras KMP: `DefaultFlagEnvironmentKeyMapper` (con aliases/claves configurables y `parseFlagEnvironmentOrNull`), `DefaultFlagValueParser` (parseo tipado con soporte CSV para listas JSON y registro por clave `FlagEntry.Failed(FLAG_TYPE_MISMATCH)`) y `DefaultScopedFlagManagerFactory`.
+- **Pruebas:** nuevas suites Kotest `FlagActionPrefixAndPlatformTest` y `FeatureFlagUtilitiesTest`.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added

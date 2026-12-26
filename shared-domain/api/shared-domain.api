@@ -74,6 +74,25 @@ public final class com/miscompras/core/domain/DefaultFlagContextValidator : com/
 public final class com/miscompras/core/domain/DefaultFlagContextValidator$Companion {
 }
 
+public final class com/miscompras/core/domain/DefaultFlagEnvironmentKeyMapper : com/miscompras/core/contracts/flags/FlagEnvironmentKeyMapper {
+	public static final field Companion Lcom/miscompras/core/domain/DefaultFlagEnvironmentKeyMapper$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun toEnvironmentKey (Lcom/miscompras/core/models/FlagEnvironment;)Ljava/lang/String;
+	public fun toFlagEnvironment (Ljava/lang/String;)Lcom/miscompras/core/models/FlagEnvironment;
+}
+
+public final class com/miscompras/core/domain/DefaultFlagEnvironmentKeyMapper$Companion {
+	public final fun parseFlagEnvironmentOrNull (Ljava/lang/String;)Lcom/miscompras/core/models/FlagEnvironment;
+}
+
+public final class com/miscompras/core/domain/DefaultFlagValueParser : com/miscompras/core/contracts/flags/FlagValueParser {
+	public fun <init> ()V
+	public fun parse (Ljava/lang/String;Lcom/miscompras/core/models/FlagValueType;Ljava/lang/String;)Lcom/miscompras/core/models/FlagEntry;
+	public fun parseByKey (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/miscompras/core/models/FlagEntry;
+}
+
 public final class com/miscompras/core/domain/DefaultGalleryClassifier : com/miscompras/core/contracts/domain/GalleryClassifier {
 	public fun <init> ()V
 	public fun classify (Lcom/miscompras/core/models/MediaKind;)Lcom/miscompras/core/models/GalleryMediaGroup;
@@ -138,6 +157,11 @@ public final class com/miscompras/core/domain/DefaultScopedFlagManager : com/mis
 }
 
 public final class com/miscompras/core/domain/DefaultScopedFlagManager$Companion {
+}
+
+public final class com/miscompras/core/domain/DefaultScopedFlagManagerFactory : com/miscompras/core/contracts/flags/ScopedFlagManagerFactory {
+	public fun <init> (Lcom/miscompras/core/contracts/flags/FeatureFlagEvaluator;)V
+	public fun create (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/lang/String;Ljava/util/Set;)Lcom/miscompras/core/contracts/flags/ScopedFlagManager;
 }
 
 public final class com/miscompras/core/domain/DefaultSettlementCalculator : com/miscompras/core/contracts/domain/SettlementCalculator {

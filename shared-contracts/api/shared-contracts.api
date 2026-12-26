@@ -81,9 +81,11 @@ public final class com/miscompras/core/contracts/ApiErrorResponse$Companion {
 
 public final class com/miscompras/core/contracts/ApiHeaders {
 	public static final field AUTHORIZATION Ljava/lang/String;
+	public static final field BACKEND_BOOTSTRAP_SECRET Ljava/lang/String;
 	public static final field BASE_SEQUENCE_NUMBER Ljava/lang/String;
 	public static final field CLIENT_ATTESTATION Ljava/lang/String;
 	public static final field CORRELATION_ID Ljava/lang/String;
+	public static final field FLAG_PLATFORM Ljava/lang/String;
 	public static final field IDEMPOTENCY_KEY Ljava/lang/String;
 	public static final field IDEMPOTENCY_REPLAYED Ljava/lang/String;
 	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiHeaders;
@@ -114,6 +116,7 @@ public final class com/miscompras/core/contracts/ApiQueryParams {
 	public static final field INSTANCE Lcom/miscompras/core/contracts/ApiQueryParams;
 	public static final field LIMIT Ljava/lang/String;
 	public static final field PAYMENT_STATUS Ljava/lang/String;
+	public static final field PLATFORM Ljava/lang/String;
 }
 
 public final class com/miscompras/core/contracts/ApiRoutes {
@@ -3483,6 +3486,11 @@ public abstract interface class com/miscompras/core/contracts/flags/FlagContextV
 	public abstract fun validate (Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/contracts/domain/PolicyDecision;
 }
 
+public abstract interface class com/miscompras/core/contracts/flags/FlagEnvironmentKeyMapper {
+	public abstract fun toEnvironmentKey (Lcom/miscompras/core/models/FlagEnvironment;)Ljava/lang/String;
+	public abstract fun toFlagEnvironment (Ljava/lang/String;)Lcom/miscompras/core/models/FlagEnvironment;
+}
+
 public final class com/miscompras/core/contracts/flags/FlagErrorCodes {
 	public static final field FLAG_INELIGIBLE Ljava/lang/String;
 	public static final field FLAG_OFFLINE Ljava/lang/String;
@@ -3502,6 +3510,24 @@ public abstract interface class com/miscompras/core/contracts/flags/FlagProvider
 
 public final class com/miscompras/core/contracts/flags/FlagProviderLink$Companion {
 	public final fun link (Lcom/miscompras/core/contracts/flags/FlagProviderLink;[Lcom/miscompras/core/contracts/flags/FlagProviderLink;)Lcom/miscompras/core/contracts/flags/FlagProviderLink;
+}
+
+public abstract interface class com/miscompras/core/contracts/flags/FlagValueParser {
+	public static final field Companion Lcom/miscompras/core/contracts/flags/FlagValueParser$Companion;
+	public static final field DEFAULT_SOURCE Ljava/lang/String;
+	public abstract fun parse (Ljava/lang/String;Lcom/miscompras/core/models/FlagValueType;Ljava/lang/String;)Lcom/miscompras/core/models/FlagEntry;
+	public static synthetic fun parse$default (Lcom/miscompras/core/contracts/flags/FlagValueParser;Ljava/lang/String;Lcom/miscompras/core/models/FlagValueType;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/models/FlagEntry;
+	public abstract fun parseByKey (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/miscompras/core/models/FlagEntry;
+	public static synthetic fun parseByKey$default (Lcom/miscompras/core/contracts/flags/FlagValueParser;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/models/FlagEntry;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagValueParser$Companion {
+	public static final field DEFAULT_SOURCE Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/flags/FlagValueParser$DefaultImpls {
+	public static synthetic fun parse$default (Lcom/miscompras/core/contracts/flags/FlagValueParser;Ljava/lang/String;Lcom/miscompras/core/models/FlagValueType;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/models/FlagEntry;
+	public static synthetic fun parseByKey$default (Lcom/miscompras/core/contracts/flags/FlagValueParser;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/miscompras/core/models/FlagEntry;
 }
 
 public abstract interface class com/miscompras/core/contracts/flags/ScopedFlagManager {
@@ -3525,5 +3551,14 @@ public final class com/miscompras/core/contracts/flags/ScopedFlagManager$Default
 	public static synthetic fun getLong$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;JILjava/lang/Object;)J
 	public static synthetic fun getString$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ljava/lang/String;
 	public static synthetic fun isEnabled$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManager;Ljava/lang/String;ZILjava/lang/Object;)Z
+}
+
+public abstract interface class com/miscompras/core/contracts/flags/ScopedFlagManagerFactory {
+	public abstract fun create (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/lang/String;Ljava/util/Set;)Lcom/miscompras/core/contracts/flags/ScopedFlagManager;
+	public static synthetic fun create$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManagerFactory;Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/lang/String;Ljava/util/Set;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/ScopedFlagManager;
+}
+
+public final class com/miscompras/core/contracts/flags/ScopedFlagManagerFactory$DefaultImpls {
+	public static synthetic fun create$default (Lcom/miscompras/core/contracts/flags/ScopedFlagManagerFactory;Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/lang/String;Ljava/util/Set;ILjava/lang/Object;)Lcom/miscompras/core/contracts/flags/ScopedFlagManager;
 }
 
