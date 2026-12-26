@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-26
+
+### Added
+- **`:shared-models` (`com.miscompras.core.models`):**
+  - `FlagPlatform.fromWireOrNull(raw: String?)` para parseo case-insensitive uniforme de `"MOBILE"` / `"BACKEND"` en headers y query params.
+  - Nuevo `enum class FlagActionPrefix` (`IS`, `LIST`, `BODY`, `SYSTEM_COUNT`, `TEXT`, `MODE`) con prefijos canónicos (`keyPrefix`, `envPrefix`, `propertyPrefix`), `expectedType: FlagValueType` y helper `matchByKey(key)`.
+- **`:shared-contracts` (`com.miscompras.core.contracts`, `com.miscompras.core.contracts.flags`):**
+  - Nuevas constantes wire en [ApiConstants.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/ApiConstants.kt): `ApiHeaders.FLAG_PLATFORM` (`"X-Flag-Platform"`), `ApiHeaders.BACKEND_BOOTSTRAP_SECRET` (`"X-Backend-Bootstrap-Secret"`) y `ApiQueryParams.PLATFORM` (`"platform"`).
+  - Nuevos puertos puros en [FeatureFlagContracts.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/flags/FeatureFlagContracts.kt): `ScopedFlagManagerFactory`, `FlagEnvironmentKeyMapper` y `FlagValueParser` (sin acoplamiento a `AppConfig`, `ConfigSource`, Koin ni Ktor).
+- **`:shared-domain` (`com.miscompras.core.domain`):**
+  - Implementaciones puras KMP: `DefaultFlagEnvironmentKeyMapper` (con aliases/claves configurables y `parseFlagEnvironmentOrNull`), `DefaultFlagValueParser` (parseo tipado con soporte CSV para listas JSON y registro por clave `FlagEntry.Failed(FLAG_TYPE_MISMATCH)`) y `DefaultScopedFlagManagerFactory`.
+- **Pruebas:** nuevas suites Kotest `FlagActionPrefixAndPlatformTest` y `FeatureFlagUtilitiesTest`.
+
+## [0.7.0] - 2026-12-26
+
+### Added
+- **`:shared-models` (`com.miscompras.core.models`):**
+  - Nuevos modelos puros KMP de Feature Flags en [FeatureFlagModels.kt](shared-models/src/main/kotlin/com/miscompras/core/models/FeatureFlagModels.kt):
+    - `enum class FlagPlatform` (`MOBILE`, `BACKEND`; sin `WEB`).
+    - `enum class FlagEnvironment` (`DEV`, `STAGING`, `PROD`).
+    - `enum class FlagValueType` (`BOOLEAN`, `STRING`, `LONG`, `JSON`) y `sealed interface FlagValue` (`BooleanValue`, `StringValue`, `LongValue`, `JsonValue` respaldado por `JsonElement`) con `FlagValueSerializer` dedicado (`{"type": "...", "value": ...}`) inmune al discriminador global `event_type` de `CoreJson`.
+    - `@Serializable data class FlagEntryError` (`code`, `reason`, `details`) y `@Serializable(with = FlagEntrySerializer::class) sealed interface FlagEntry` (`Resolved` -> `{"status": "ok", "data": ...}`, `Failed` -> `{"status": "error", "error": ...}`) inmune a `event_type`.
+    - `data class FlagEvaluationContext` (solo metadatos operativos no sensibles, sin tokens, secretos ni `EncryptedEnvelope`).
+    - `@Serializable data class FlagSnapshot` (`environment`, `platform`, `revision`, `flags: Map<String, FlagEntry>`, `source` en `snake_case`, más helper `resolvedValues()`) para soportar respuesta parcial por flag sin tumbar el snapshot completo.
+  - Vinculación aditiva `flagSnapshot: FlagSnapshot? = null` (`@SerialName("flag_snapshot")`) en `BootstrapConfigDto` (fuente-compatible bajo reglas `0.x`; `GetBootstrapConfigRequest` permanece intacto).
+- **`:shared-contracts` (`com.miscompras.core.contracts.flags`):**
+  - Taxonomía Zero-Knowledge de errores en [FlagAccessError.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/flags/FlagAccessError.kt): `FlagErrorCodes` (incluyendo `FLAG_TYPE_MISMATCH`), `sealed interface FlagAccessError` (`Offline`, `Timeout`, `Unauthorized`, `Ineligible`, `ProviderUnavailable`) y `FlagAccessException : RuntimeException` con proyección directa a `StandardErrorResponse` (`snake_case`, sin modificar `ApiErrorCode`, `ApiErrorResponse`, `StandardErrorResponse`, `StandardErrorCodes` ni `ErrorHandlerChainLink`).
+  - Contratos síncronos puros en [FeatureFlagContracts.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/flags/FeatureFlagContracts.kt): `FlagContextValidator`, `FeatureFlagEvaluator` (con `evaluateEntry` y `evaluateSnapshot(context, expectedTypes)`), `ScopedFlagManager` y `FlagProviderLink` con cadena CoR inmutable `link(...)` con detección de ciclos y cortocircuito de seguridad en `Unauthorized`/`Ineligible`.
+  - Intencionalmente fuera de alcance en `0.7.0`: no se incluye `FlagChangeImpact` ni `FlagPlatform.WEB`; cada cliente decide cómo reaccionar ante cambios en `FlagSnapshot` / `revision`.
+- **`:shared-domain` (`com.miscompras.core.domain`):**
+  - Implementaciones puras SOLID (sin SDKs externos ni referencias literales a infraestructura o proveedores concretos en código de producción): `DefaultFlagContextValidator`, `DefaultFeatureFlagEvaluator` (reporta `FLAG_TYPE_MISMATCH` por flag en `FlagEntry.Failed` y reserva `Ineligible` para elegibilidad/contexto), `DefaultScopedFlagManager` (soporte por defecto de claves planas exactas + `separator` y `allowedKeys` opcionales + `childScope`), `SnapshotFlagProviderLink` y `DefaultFlagAccessErrorHandlerLink` (extendiendo `ErrorHandlerChainLink<C, StandardErrorResponse>`).
+- **Pruebas:** nuevas suites Kotest `FeatureFlagModelsTest`, `FeatureFlagContractsTest` y `FeatureFlagDomainTest` cubriendo serialización `snake_case`, proveedor mockeado `"unleash"` en cadena, propagación de excepciones tipadas, proyección a `StandardErrorResponse`, aislamiento `DEV`/`PROD` en `ScopedFlagManager` y validación Zero-Knowledge de contexto.
+
+### Deprecated
+- **`:shared-models` (`OperationalDtos.kt`):** `FeatureFlagsConfig` marcado como `@Deprecated` (retiro previsto en `0.8.x`/`0.9.x` tras migración de backend); su mapa de flags se reemplaza por `BootstrapConfigDto.flagSnapshot`, y `allowedInviteDurations` junto con `keyRotationOnEphemeralExpiry` deberán promoverse a campos dedicados de `BootstrapConfigDto` antes de su retiro.
+
 ## [0.6.1] - 2026-12-25
 
 ### Added
