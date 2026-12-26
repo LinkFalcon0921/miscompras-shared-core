@@ -1,7 +1,6 @@
 package com.miscompras.core.contracts
 
 import com.miscompras.core.models.BootstrapConfigDto
-import com.miscompras.core.models.CardDto
 import com.miscompras.core.models.CardRecordDto
 import com.miscompras.core.models.CardState
 import com.miscompras.core.models.DecisionPingAction
@@ -18,7 +17,6 @@ import com.miscompras.core.models.RoomMemberDto
 import com.miscompras.core.models.RoomMemberSummaryDto
 import com.miscompras.core.models.RoomPermissionRole
 import com.miscompras.core.models.RoomState
-import com.miscompras.core.models.RoomSummaryDto
 import com.miscompras.core.models.SettlementDto
 import com.miscompras.core.models.TimelineEntryDto
 import com.miscompras.core.models.UserPreferencesDto
@@ -361,15 +359,27 @@ data class GetRoomSnapshotRequest(
 
 @Serializable
 data class GetRoomSnapshotResponse(
-    @SerialName("room_summary")
-    val roomSummary: RoomSummaryDto,
+    @SerialName("room")
+    val room: RoomDto,
     @SerialName("members")
-    val members: List<RoomMemberDto>,
+    val members: List<RoomMemberSummaryDto> = emptyList(),
     @SerialName("cards")
-    val cards: List<CardDto>,
-    @SerialName("encrypted_settlement")
-    val encryptedSettlement: EncryptedEnvelope? = null,
-)
+    val cards: List<CardRecordDto> = emptyList(),
+    @SerialName("settlements")
+    val settlements: List<SettlementDto> = emptyList(),
+    @SerialName("snapshot_sequence")
+    val snapshotSequence: Long,
+    @SerialName("server_time_epoch_ms")
+    val serverTimeEpochMs: Long,
+) {
+    init {
+        require(snapshotSequence >= 0L) { "snapshotSequence must be >= 0" }
+        require(serverTimeEpochMs >= 0L) { "serverTimeEpochMs must be >= 0" }
+        require(snapshotSequence >= room.currentSequence) {
+            "snapshotSequence ($snapshotSequence) must be >= room.currentSequence (${room.currentSequence})"
+        }
+    }
+}
 
 @Serializable
 data class GetRoomTimelineRequest(
@@ -387,6 +397,11 @@ data class GetRoomTimelineResponse(
     val entries: List<TimelineEntryDto>,
 )
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline mutation contract referencing plaintext CardState. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 @Serializable
 data class OfflineMutationDto(
     @SerialName("idempotency_key")
@@ -399,6 +414,11 @@ data class OfflineMutationDto(
     val encryptedPayload: EncryptedEnvelope? = null,
 )
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline reconciliation batch request referencing OfflineMutationDto. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 @Serializable
 data class ReconcileOfflineBatchRequest(
     @SerialName("idempotency_key")
@@ -411,6 +431,11 @@ data class ReconcileOfflineBatchRequest(
     val mutations: List<OfflineMutationDto>,
 )
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline reconciliation batch response referencing TimelineEntryDto. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 @Serializable
 data class ReconcileOfflineBatchResponse(
     @SerialName("applied")
