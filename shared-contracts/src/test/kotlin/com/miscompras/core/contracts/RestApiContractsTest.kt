@@ -12,6 +12,8 @@ import com.miscompras.core.models.RoomLifecycleMode
 import com.miscompras.core.models.RoomMemberSummaryDto
 import com.miscompras.core.models.RoomPermissionRole
 import com.miscompras.core.models.RoomState
+import com.miscompras.core.models.SettlementDto
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -74,6 +76,19 @@ class RestApiContractsTest :
                 schemaVersion = 1,
                 createdAtEpochMs = 1_700_000_040_000L,
                 updatedAtEpochMs = 1_700_000_050_000L,
+                version = 1L,
+            )
+
+        val sampleSettlement =
+            SettlementDto(
+                id = "settlement-1",
+                roomId = "room-1",
+                payerUserId = "user-2",
+                payeeUserId = "owner-1",
+                paymentStatus = MemberPaymentStatus.PENDING,
+                encryptedSummary = sampleEnvelope,
+                createdAtEpochMs = 1_700_000_060_000L,
+                updatedAtEpochMs = 1_700_000_070_000L,
                 version = 1L,
             )
 
@@ -212,5 +227,71 @@ class RestApiContractsTest :
                 ListCardsResponse.serializer(),
                 CoreJson.encodeToString(ListCardsResponse.serializer(), listResp),
             ) shouldBe listResp
+        }
+
+        test("GetRoomSnapshotResponse round-trips JSON with Zero-Knowledge 0.6.0+ DTOs and snake_case keys") {
+            val snapshot =
+                GetRoomSnapshotResponse(
+                    room = sampleRoom,
+                    members = listOf(sampleMember),
+                    cards = listOf(sampleCard),
+                    settlements = listOf(sampleSettlement),
+                    snapshotSequence = 4L,
+                    serverTimeEpochMs = 1_700_000_080_000L,
+                )
+
+            val json = CoreJson.encodeToString(GetRoomSnapshotResponse.serializer(), snapshot)
+            json shouldContain "\"room\":{"
+            json shouldContain "\"members\":["
+            json shouldContain "\"cards\":["
+            json shouldContain "\"settlements\":["
+            json shouldContain "\"snapshot_sequence\":4"
+            json shouldContain "\"server_time_epoch_ms\":1700000080000"
+            json shouldNotContain "room_summary"
+            json shouldNotContain "encrypted_settlement"
+            json shouldNotContain "encrypted_member_key"
+
+            CoreJson.decodeFromString(GetRoomSnapshotResponse.serializer(), json) shouldBe snapshot
+        }
+
+        test("GetRoomSnapshotResponse defaults collections to empty lists and accepts snapshotSequence > room.currentSequence") {
+            val snapshot =
+                GetRoomSnapshotResponse(
+                    room = sampleRoom,
+                    snapshotSequence = 5L,
+                    serverTimeEpochMs = 1_700_000_090_000L,
+                )
+
+            snapshot.members shouldBe emptyList()
+            snapshot.cards shouldBe emptyList()
+            snapshot.settlements shouldBe emptyList()
+            val json = CoreJson.encodeToString(GetRoomSnapshotResponse.serializer(), snapshot)
+            CoreJson.decodeFromString(GetRoomSnapshotResponse.serializer(), json) shouldBe snapshot
+        }
+
+        test("GetRoomSnapshotResponse enforces non-negative timestamps and monotonic snapshotSequence") {
+            shouldThrow<IllegalArgumentException> {
+                GetRoomSnapshotResponse(
+                    room = sampleRoom.copy(currentSequence = 0L),
+                    snapshotSequence = -1L,
+                    serverTimeEpochMs = 1_700_000_080_000L,
+                )
+            }
+
+            shouldThrow<IllegalArgumentException> {
+                GetRoomSnapshotResponse(
+                    room = sampleRoom,
+                    snapshotSequence = 4L,
+                    serverTimeEpochMs = -1L,
+                )
+            }
+
+            shouldThrow<IllegalArgumentException> {
+                GetRoomSnapshotResponse(
+                    room = sampleRoom, // currentSequence = 4L
+                    snapshotSequence = 3L,
+                    serverTimeEpochMs = 1_700_000_080_000L,
+                )
+            }
         }
     })
