@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-25
+
+### Added
+- **`:shared-contracts` (`com.miscompras.core.contracts`):**
+  - Nuevo contrato estándar Zero-Knowledge de errores en [StandardErrorContract.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/StandardErrorContract.kt) (100% aditivo, manteniendo intactos `ApiErrorCode` y `ApiErrorResponse` de `0.6.0`):
+    - `enum class ErrorCategory` (`AUTH`, `VALIDATION`, `NOT_FOUND`, `CONFLICT`, `RATE_LIMIT`, `DEPENDENCY`, `INTERNAL`).
+    - `@Serializable data class StandardErrorResponse` con `@SerialName` en `snake_case` (`code`, `category`, `message`, `request_id`, `retry_after_seconds`, `details`).
+    - `object StandardErrorCodes` unificado con los nombres canónicos ya publicados en `ApiErrorCode` (`UNAUTHORIZED`, `FORBIDDEN`, `VALIDATION_ERROR`, `NOT_FOUND`, `OPTIMISTIC_LOCK_CONFLICT`, `IDEMPOTENCY_CONFLICT`, `RATE_LIMIT_EXCEEDED`, `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`).
+    - Helper exhaustivo `fun ApiErrorCode.toErrorCategory(): ErrorCategory` cubriendo los 36 códigos del dominio.
+  - Nueva base genérica pura de Chain of Responsibility en [ErrorHandlerChainLink.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/ErrorHandlerChainLink.kt): `abstract class ErrorHandlerChainLink<C, R>` con `handle(cause, context)`, `tryHandle(cause, context)` y `companion object { link(first, vararg chain) }` con prevención de ciclos.
+- **Pruebas:** nuevas suites Kotest `StandardErrorContractTest` y `ErrorHandlerChainLinkTest` cubriendo serialización JSON `snake_case`, valores por defecto, unificación de `StandardErrorCodes`, mapeo exhaustivo `toErrorCategory()` y orden/cortocircuito de `ErrorHandlerChainLink.link(...)`.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added
