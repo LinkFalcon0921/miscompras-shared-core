@@ -217,6 +217,14 @@ data class SettlementBalance(
     val isBalanced: Boolean,
 )
 
+@Deprecated(
+    message =
+        "Replaced by FlagSnapshot (via BootstrapConfigDto.flagSnapshot) for feature flag values. " +
+            "Scheduled for removal in 0.8.x/0.9.x after backend migration; note that " +
+            "allowedInviteDurations and keyRotationOnEphemeralExpiry must be migrated to dedicated " +
+            "BootstrapConfigDto fields before removal.",
+    replaceWith = ReplaceWith("FlagSnapshot"),
+)
 @Serializable
 data class FeatureFlagsConfig(
     @SerialName("flags_map")
@@ -230,6 +238,7 @@ data class FeatureFlagsConfig(
 @Serializable
 data class BootstrapConfigDto(
     @SerialName("feature_flags")
+    @Suppress("DEPRECATION")
     val featureFlags: FeatureFlagsConfig,
     @SerialName("routing_config")
     val routingConfig: Map<String, String> = emptyMap(),
@@ -239,6 +248,8 @@ data class BootstrapConfigDto(
     val moderationRulesVersion: Int,
     @SerialName("ttl_seconds")
     val ttlSeconds: Long,
+    @SerialName("flag_snapshot")
+    val flagSnapshot: FlagSnapshot? = null,
 )
 
 @Serializable
