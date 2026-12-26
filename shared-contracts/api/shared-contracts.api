@@ -450,6 +450,35 @@ public final class com/miscompras/core/contracts/DeleteAccountResponse$Companion
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class com/miscompras/core/contracts/ErrorCategory : java/lang/Enum {
+	public static final field AUTH Lcom/miscompras/core/contracts/ErrorCategory;
+	public static final field CONFLICT Lcom/miscompras/core/contracts/ErrorCategory;
+	public static final field Companion Lcom/miscompras/core/contracts/ErrorCategory$Companion;
+	public static final field DEPENDENCY Lcom/miscompras/core/contracts/ErrorCategory;
+	public static final field INTERNAL Lcom/miscompras/core/contracts/ErrorCategory;
+	public static final field NOT_FOUND Lcom/miscompras/core/contracts/ErrorCategory;
+	public static final field RATE_LIMIT Lcom/miscompras/core/contracts/ErrorCategory;
+	public static final field VALIDATION Lcom/miscompras/core/contracts/ErrorCategory;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/miscompras/core/contracts/ErrorCategory;
+	public static fun values ()[Lcom/miscompras/core/contracts/ErrorCategory;
+}
+
+public final class com/miscompras/core/contracts/ErrorCategory$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public abstract class com/miscompras/core/contracts/ErrorHandlerChainLink {
+	public static final field Companion Lcom/miscompras/core/contracts/ErrorHandlerChainLink$Companion;
+	public fun <init> ()V
+	public final fun handle (Ljava/lang/Throwable;Ljava/lang/Object;)Ljava/lang/Object;
+	protected abstract fun tryHandle (Ljava/lang/Throwable;Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class com/miscompras/core/contracts/ErrorHandlerChainLink$Companion {
+	public final fun link (Lcom/miscompras/core/contracts/ErrorHandlerChainLink;[Lcom/miscompras/core/contracts/ErrorHandlerChainLink;)Lcom/miscompras/core/contracts/ErrorHandlerChainLink;
+}
+
 public final class com/miscompras/core/contracts/FinalizeCheckoutRequest {
 	public static final field Companion Lcom/miscompras/core/contracts/FinalizeCheckoutRequest$Companion;
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
@@ -2554,6 +2583,61 @@ public final class com/miscompras/core/contracts/SseEventNames {
 	public static final field INSTANCE Lcom/miscompras/core/contracts/SseEventNames;
 	public static final field RESYNC_REQUIRED Ljava/lang/String;
 	public static final field TIMELINE_EVENT Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/StandardErrorCodes {
+	public static final field FORBIDDEN Ljava/lang/String;
+	public static final field IDEMPOTENCY_CONFLICT Ljava/lang/String;
+	public static final field INSTANCE Lcom/miscompras/core/contracts/StandardErrorCodes;
+	public static final field INTERNAL_ERROR Ljava/lang/String;
+	public static final field NOT_FOUND Ljava/lang/String;
+	public static final field OPTIMISTIC_LOCK_CONFLICT Ljava/lang/String;
+	public static final field RATE_LIMIT_EXCEEDED Ljava/lang/String;
+	public static final field SERVICE_UNAVAILABLE Ljava/lang/String;
+	public static final field UNAUTHORIZED Ljava/lang/String;
+	public static final field VALIDATION_ERROR Ljava/lang/String;
+}
+
+public final class com/miscompras/core/contracts/StandardErrorContractKt {
+	public static final fun toErrorCategory (Lcom/miscompras/core/contracts/ApiErrorCode;)Lcom/miscompras/core/contracts/ErrorCategory;
+}
+
+public final class com/miscompras/core/contracts/StandardErrorResponse {
+	public static final field Companion Lcom/miscompras/core/contracts/StandardErrorResponse$Companion;
+	public fun <init> (Ljava/lang/String;Lcom/miscompras/core/contracts/ErrorCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/miscompras/core/contracts/ErrorCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/Long;
+	public final fun component6 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Lcom/miscompras/core/contracts/ErrorCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public static synthetic fun copy$default (Lcom/miscompras/core/contracts/StandardErrorResponse;Ljava/lang/String;Lcom/miscompras/core/contracts/ErrorCategory;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Long;Ljava/util/Map;ILjava/lang/Object;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()Lcom/miscompras/core/contracts/ErrorCategory;
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getDetails ()Ljava/util/Map;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getRequestId ()Ljava/lang/String;
+	public final fun getRetryAfterSeconds ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class com/miscompras/core/contracts/StandardErrorResponse$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Lcom/miscompras/core/contracts/StandardErrorResponse$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Lcom/miscompras/core/contracts/StandardErrorResponse;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Lcom/miscompras/core/contracts/StandardErrorResponse;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class com/miscompras/core/contracts/StandardErrorResponse$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
 public final class com/miscompras/core/contracts/StartCheckoutRequest {
