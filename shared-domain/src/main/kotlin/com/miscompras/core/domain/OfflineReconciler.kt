@@ -41,6 +41,11 @@ class DefaultConflictResolver : ConflictResolver {
     }
 }
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline reconciler implementation referencing RoomSummaryDto and OfflineMutationDto. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 class DefaultOfflineReconciler(
     private val conflictResolver: ConflictResolver = DefaultConflictResolver(),
     private val accessPolicy: AccessPolicy = DefaultAccessPolicy(),

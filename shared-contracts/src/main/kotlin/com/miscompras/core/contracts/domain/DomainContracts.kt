@@ -48,6 +48,11 @@ data class ModerationResult(
     val matchedTerms: List<String>,
 )
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline reconciliation record referencing plaintext CardState. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 data class AppliedMutationRecord(
     val idempotencyKey: String,
     val cardId: String,
@@ -58,6 +63,11 @@ data class AppliedMutationRecord(
     val timestampUtc: String,
 )
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline reconciliation result referencing AppliedMutationRecord. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 data class OfflineReconcileResult(
     val applied: List<AppliedMutationRecord>,
     val conflicts: List<ApiErrorResponse>,
@@ -249,6 +259,11 @@ interface ConflictResolver {
     ): PolicyDecision
 }
 
+@Deprecated(
+    message =
+        "Legacy 0.1.0 offline reconciler contract referencing RoomSummaryDto and OfflineMutationDto. " +
+            "Deferred (YAGNI) until an explicit Zero-Knowledge offline batch contract is defined.",
+)
 interface OfflineReconciler {
     fun reconcile(
         room: RoomSummaryDto,
