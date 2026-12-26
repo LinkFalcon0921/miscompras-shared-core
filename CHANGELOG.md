@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+### Changed
+- **`:shared-contracts` (`com.miscompras.core.contracts`):**
+  - Migrado `GetRoomSnapshotResponse` en [Contracts.kt](shared-contracts/src/main/kotlin/com/miscompras/core/contracts/Contracts.kt) a los DTOs Zero-Knowledge `0.6.0+` de `:shared-models`: `room: RoomDto`, `members: List<RoomMemberSummaryDto> = emptyList()`, `cards: List<CardRecordDto> = emptyList()`, `settlements: List<SettlementDto> = emptyList()`, `snapshotSequence: Long` (`snapshot_sequence`) y `serverTimeEpochMs: Long` (`server_time_epoch_ms`), reemplazando `roomSummary`, `RoomMemberDto`, `CardDto` y el campo singular legacy `encryptedSettlement`.
+  - Agregadas invariantes `init` en `GetRoomSnapshotResponse`: `snapshotSequence >= 0L`, `serverTimeEpochMs >= 0L` y `snapshotSequence >= room.currentSequence`.
+  - Compatibilidad preservada sin cambios disruptivos en `FlagSnapshot`, `FlagEntry`, `FlagAccessError`, `StandardErrorResponse`, `ErrorHandlerChainLink` y `BootstrapConfigDto`.
+- **Pruebas:** nuevos casos Kotest en `RestApiContractsTest` verificando round-trip JSON (`CoreJson`) en `snake_case`, valores por defecto, ausencia de campos legacy/sensibles e invariantes `init` de `GetRoomSnapshotResponse`.
+
+### Deprecated
+- **`:shared-contracts` y `:shared-domain`:** marcados como `@Deprecated` (diferidos por YAGNI hasta definir un batch offline Zero-Knowledge explícito) los tipos legacy `0.1.0` de reconciliación offline: `OfflineMutationDto`, `ReconcileOfflineBatchRequest`, `ReconcileOfflineBatchResponse`, `OfflineReconciler`, `DefaultOfflineReconciler`, `OfflineReconcileResult` y `AppliedMutationRecord`.
+
 ## [0.7.1] - 2026-12-26
 
 ### Added

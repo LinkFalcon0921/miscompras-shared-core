@@ -37,6 +37,7 @@ class ContractsSerializationTest :
         }
 
         "ReconcileOfflineBatch and UpsertSettlement round-trip" {
+            @Suppress("DEPRECATION")
             val reconcile =
                 ReconcileOfflineBatchRequest(
                     idempotencyKey = "idem-3",
@@ -52,6 +53,7 @@ class ContractsSerializationTest :
                             ),
                         ),
                 )
+            @Suppress("DEPRECATION")
             CoreJson.decodeFromString<ReconcileOfflineBatchRequest>(CoreJson.encodeToString(reconcile)) shouldBe reconcile
 
             val settlement = UpsertSettlementRequest(idempotencyKey = "idem-4", roomId = "r1", encryptedSettlement = env)

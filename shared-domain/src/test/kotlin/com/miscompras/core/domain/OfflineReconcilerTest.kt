@@ -29,6 +29,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.time.Instant
 
+@Suppress("DEPRECATION")
 class OfflineReconcilerTest :
     StringSpec({
         val conflictResolver: ConflictResolver = DefaultConflictResolver()
