@@ -10,11 +10,13 @@ import com.miscompras.core.contracts.flags.FlagAccessException
 import com.miscompras.core.contracts.flags.FlagErrorCodes
 import com.miscompras.core.contracts.flags.FlagProviderLink
 import com.miscompras.core.models.CoreJson
+import com.miscompras.core.models.FlagEntry
 import com.miscompras.core.models.FlagEnvironment
 import com.miscompras.core.models.FlagEvaluationContext
 import com.miscompras.core.models.FlagPlatform
 import com.miscompras.core.models.FlagSnapshot
 import com.miscompras.core.models.FlagValue
+import com.miscompras.core.models.FlagValueType
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
@@ -42,20 +44,21 @@ class FeatureFlagDomainTest :
                 attributes = mapOf("region" to "us-east"),
             )
 
-        "mocked unleash provider in chain resolves typed evaluations and snapshots" {
+        "mocked unleash provider in chain resolves flat keys, optional namespaced scopes, and snapshots" {
             val jsonPayload = JsonObject(mapOf("max_retries" to JsonPrimitive(3)))
             val snapshot =
                 FlagSnapshot(
                     environment = FlagEnvironment.DEV,
                     platform = FlagPlatform.MOBILE,
                     revision = "unleash-rev-42",
-                    values =
+                    flags =
                         mapOf(
-                            "checkout.enabled" to FlagValue.BooleanValue(true),
-                            "checkout.label" to FlagValue.StringValue("Fast Checkout"),
-                            "checkout.limit" to FlagValue.LongValue(25L),
-                            "checkout.config" to FlagValue.JsonValue(jsonPayload),
-                            "rooms.beta" to FlagValue.BooleanValue(false),
+                            "sse_realtime_enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(true)),
+                            "checkout.enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(true)),
+                            "checkout.label" to FlagEntry.Resolved(FlagValue.StringValue("Fast Checkout")),
+                            "checkout.limit" to FlagEntry.Resolved(FlagValue.LongValue(25L)),
+                            "checkout.config" to FlagEntry.Resolved(FlagValue.JsonValue(jsonPayload)),
+                            "rooms.beta" to FlagEntry.Resolved(FlagValue.BooleanValue(false)),
                         ),
                     source = "unleash",
                 )
@@ -63,12 +66,13 @@ class FeatureFlagDomainTest :
             val mockedUnleash = mockk<FlagProviderLink>()
             every { mockedUnleash.sourceName } returns "unleash"
             every { mockedUnleash.evaluate(any(), devMobileContext) } answers {
-                snapshot.values[firstArg()]
+                (snapshot.flags[firstArg()] as? FlagEntry.Resolved)?.data
             }
             every { mockedUnleash.evaluateSnapshot(devMobileContext) } returns snapshot
 
             val evaluator = DefaultFeatureFlagEvaluator(FlagProviderLink.link(mockedUnleash))
 
+            evaluator.evaluateBoolean("sse_realtime_enabled", devMobileContext, defaultValue = false) shouldBe true
             evaluator.evaluateBoolean("checkout.enabled", devMobileContext, defaultValue = false) shouldBe true
             evaluator.evaluateString("checkout.label", devMobileContext, defaultValue = "") shouldBe "Fast Checkout"
             evaluator.evaluateLong("checkout.limit", devMobileContext, defaultValue = 0L) shouldBe 25L
@@ -76,12 +80,31 @@ class FeatureFlagDomainTest :
             evaluator.evaluateBoolean("checkout.missing", devMobileContext, defaultValue = false) shouldBe false
             evaluator.evaluateSnapshot(devMobileContext) shouldBe snapshot
 
-            val checkoutManager = DefaultScopedFlagManager("checkout", devMobileContext, evaluator)
+            // Exact flat keys without forced prefix
+            val flatManager =
+                DefaultScopedFlagManager(
+                    scope = "bootstrap",
+                    context = devMobileContext,
+                    evaluator = evaluator,
+                    allowedKeys = setOf("sse_realtime_enabled"),
+                )
+            flatManager.isEnabled("sse_realtime_enabled") shouldBe true
+            flatManager.isEnabled("rooms.beta", defaultValue = true) shouldBe true
+            flatManager.snapshot().flags.keys shouldBe setOf("sse_realtime_enabled")
+
+            // Opt-in namespace prefixing with separator = "."
+            val checkoutManager =
+                DefaultScopedFlagManager(
+                    scope = "checkout",
+                    context = devMobileContext,
+                    evaluator = evaluator,
+                    separator = DefaultScopedFlagManager.DEFAULT_SEPARATOR,
+                )
             checkoutManager.isEnabled("enabled") shouldBe true
             checkoutManager.getString("label") shouldBe "Fast Checkout"
             checkoutManager.getLong("limit") shouldBe 25L
             checkoutManager.getJson("config", JsonObject(emptyMap())) shouldBe jsonPayload
-            checkoutManager.snapshot().values.keys shouldBe setOf("enabled", "label", "limit", "config")
+            checkoutManager.snapshot().flags.keys shouldBe setOf("enabled", "label", "limit", "config")
 
             val childManager = checkoutManager.childScope("nested")
             childManager.scope shouldBe "checkout.nested"
@@ -91,15 +114,15 @@ class FeatureFlagDomainTest :
         "missing or failing provider propagates typed FlagAccessException and projects via ErrorHandlerChainLink" {
             val failureCases =
                 listOf(
-                    FlagAccessError.Offline(flagKey = "checkout.enabled", retryAfterSeconds = 5L) to
+                    FlagAccessError.Offline(flagKey = "sse_realtime_enabled", retryAfterSeconds = 5L) to
                         Pair(FlagErrorCodes.FLAG_OFFLINE, ErrorCategory.DEPENDENCY),
-                    FlagAccessError.Timeout(flagKey = "checkout.enabled", retryAfterSeconds = 2L) to
+                    FlagAccessError.Timeout(flagKey = "sse_realtime_enabled", retryAfterSeconds = 2L) to
                         Pair(FlagErrorCodes.FLAG_TIMEOUT, ErrorCategory.DEPENDENCY),
-                    FlagAccessError.Unauthorized(flagKey = "checkout.enabled") to
+                    FlagAccessError.Unauthorized(flagKey = "sse_realtime_enabled") to
                         Pair(FlagErrorCodes.FLAG_UNAUTHORIZED, ErrorCategory.AUTH),
-                    FlagAccessError.Ineligible(flagKey = "checkout.enabled") to
+                    FlagAccessError.Ineligible(flagKey = "sse_realtime_enabled") to
                         Pair(FlagErrorCodes.FLAG_INELIGIBLE, ErrorCategory.AUTH),
-                    FlagAccessError.ProviderUnavailable(flagKey = "checkout.enabled") to
+                    FlagAccessError.ProviderUnavailable(flagKey = "sse_realtime_enabled") to
                         Pair(FlagErrorCodes.FLAG_PROVIDER_UNAVAILABLE, ErrorCategory.DEPENDENCY),
                 )
 
@@ -132,7 +155,7 @@ class FeatureFlagDomainTest :
 
                 val thrownEval =
                     shouldThrow<FlagAccessException> {
-                        evaluator.evaluateBoolean("checkout.enabled", devMobileContext, defaultValue = false)
+                        evaluator.evaluateBoolean("sse_realtime_enabled", devMobileContext, defaultValue = false)
                     }
                 thrownEval.error shouldBe accessError
 
@@ -149,7 +172,6 @@ class FeatureFlagDomainTest :
                 CoreJson.decodeFromString<StandardErrorResponse>(CoreJson.encodeToString(projected)) shouldBe projected
             }
 
-            // Unrelated exceptions delegate to downstream ErrorHandlerChainLink
             val fallbackResponse = errorChain.handle(IllegalStateException("boom"), "req-100")!!
             fallbackResponse.code shouldBe StandardErrorCodes.INTERNAL_ERROR
             fallbackResponse.category shouldBe ErrorCategory.INTERNAL
@@ -161,7 +183,7 @@ class FeatureFlagDomainTest :
                     environment = FlagEnvironment.DEV,
                     platform = FlagPlatform.MOBILE,
                     revision = "dev-1",
-                    values = mapOf("sync.enabled" to FlagValue.BooleanValue(true)),
+                    flags = mapOf("sse_realtime_enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(true))),
                     source = "bootstrap",
                 )
             val prodSnapshot =
@@ -169,7 +191,7 @@ class FeatureFlagDomainTest :
                     environment = FlagEnvironment.PROD,
                     platform = FlagPlatform.BACKEND,
                     revision = "prod-1",
-                    values = mapOf("sync.enabled" to FlagValue.BooleanValue(false)),
+                    flags = mapOf("sse_realtime_enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(false))),
                     source = "bootstrap",
                 )
 
@@ -183,12 +205,11 @@ class FeatureFlagDomainTest :
             val devManager = DefaultScopedFlagManager("sync", devMobileContext, evaluator)
             val prodManager = DefaultScopedFlagManager("sync", prodBackendContext, evaluator)
 
-            devManager.isEnabled("enabled") shouldBe true
-            prodManager.isEnabled("enabled") shouldBe false
+            devManager.isEnabled("sse_realtime_enabled") shouldBe true
+            prodManager.isEnabled("sse_realtime_enabled") shouldBe false
             devManager.snapshot().revision shouldBe "dev-1"
             prodManager.snapshot().revision shouldBe "prod-1"
 
-            // Missing environment/platform in chain throws ProviderUnavailable on snapshot
             val stagingContext = devMobileContext.copy(environment = FlagEnvironment.STAGING)
             shouldThrow<FlagAccessException> {
                 evaluator.evaluateSnapshot(stagingContext)
@@ -235,36 +256,71 @@ class FeatureFlagDomainTest :
             blockedContexts.forEach { badContext ->
                 validator.validate(badContext).shouldBeInstanceOf<PolicyDecision.Denied>()
                 shouldThrow<FlagAccessException> {
-                    evaluator.evaluateBoolean("checkout.enabled", badContext, defaultValue = false)
+                    evaluator.evaluateBoolean("sse_realtime_enabled", badContext, defaultValue = false)
                 }.error.shouldBeInstanceOf<FlagAccessError.Ineligible>()
             }
         }
 
-        "DefaultFeatureFlagEvaluator rejects blank keys and value type mismatches with Ineligible" {
+        "type mismatch returns per-flag FlagEntry.Failed without breaking other snapshot flags or throwing Ineligible" {
             val snapshot =
                 FlagSnapshot(
                     environment = FlagEnvironment.DEV,
                     platform = FlagPlatform.MOBILE,
-                    revision = "r1",
-                    values = mapOf("flag.str" to FlagValue.StringValue("hello")),
-                    source = "cache",
+                    revision = "r-mix",
+                    flags =
+                        mapOf(
+                            "sse_realtime_enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(true)),
+                            "system_count_limit" to FlagEntry.Resolved(FlagValue.StringValue("not-a-number")),
+                        ),
+                    source = "bootstrap",
                 )
             val evaluator = DefaultFeatureFlagEvaluator(SnapshotFlagProviderLink(snapshot))
 
+            // Blank keys remain rejected with Ineligible
             shouldThrow<FlagAccessException> {
                 evaluator.evaluate("  ", devMobileContext)
             }.error.shouldBeInstanceOf<FlagAccessError.Ineligible>()
 
-            shouldThrow<FlagAccessException> {
-                evaluator.evaluateBoolean("flag.str", devMobileContext, defaultValue = false)
-            }.error.shouldBeInstanceOf<FlagAccessError.Ineligible>()
+            // Typed getters fall back to defaultValue instead of throwing Ineligible
+            evaluator.evaluateBoolean("system_count_limit", devMobileContext, defaultValue = false) shouldBe false
+            evaluator.evaluateLong("system_count_limit", devMobileContext, defaultValue = 42L) shouldBe 42L
+            evaluator.evaluateJson("system_count_limit", devMobileContext, JsonObject(emptyMap())) shouldBe
+                JsonObject(emptyMap())
 
-            shouldThrow<FlagAccessException> {
-                evaluator.evaluateLong("flag.str", devMobileContext, defaultValue = 0L)
-            }.error.shouldBeInstanceOf<FlagAccessError.Ineligible>()
+            // Per-flag entry inspection surfaces FLAG_TYPE_MISMATCH with safe details
+            val entry =
+                evaluator
+                    .evaluateEntry("system_count_limit", devMobileContext, FlagValueType.LONG)
+                    .shouldBeInstanceOf<FlagEntry.Failed>()
+            entry.error.code shouldBe FlagErrorCodes.FLAG_TYPE_MISMATCH
+            entry.error.details shouldBe
+                mapOf(
+                    "expected_type" to "long",
+                    "actual_type" to "string",
+                    "source" to "bootstrap",
+                )
 
-            shouldThrow<FlagAccessException> {
-                evaluator.evaluateJson("flag.str", devMobileContext, JsonObject(emptyMap()))
-            }.error.shouldBeInstanceOf<FlagAccessError.Ineligible>()
+            // Snapshot with expectedTypes fails only the mismatched flag while keeping others Resolved
+            val evaluatedSnapshot =
+                evaluator.evaluateSnapshot(
+                    context = devMobileContext,
+                    expectedTypes =
+                        mapOf(
+                            "sse_realtime_enabled" to FlagValueType.BOOLEAN,
+                            "system_count_limit" to FlagValueType.LONG,
+                        ),
+                )
+            evaluatedSnapshot.flags["sse_realtime_enabled"] shouldBe FlagEntry.Resolved(FlagValue.BooleanValue(true))
+            val failedSnapEntry =
+                evaluatedSnapshot.flags["system_count_limit"].shouldBeInstanceOf<FlagEntry.Failed>()
+            failedSnapEntry.error.code shouldBe FlagErrorCodes.FLAG_TYPE_MISMATCH
+            failedSnapEntry.error.details["expected_type"] shouldBe "long"
+            failedSnapEntry.error.details["actual_type"] shouldBe "string"
+            failedSnapEntry.error.details["source"] shouldBe "bootstrap"
+
+            val manager = DefaultScopedFlagManager("bootstrap", devMobileContext, evaluator)
+            manager.evaluateEntry("system_count_limit", FlagValueType.LONG).shouldBeInstanceOf<FlagEntry.Failed>()
+            manager.evaluateEntry("sse_realtime_enabled", FlagValueType.BOOLEAN) shouldBe
+                FlagEntry.Resolved(FlagValue.BooleanValue(true))
         }
     })

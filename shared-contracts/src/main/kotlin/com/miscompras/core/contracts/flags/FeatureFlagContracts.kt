@@ -1,9 +1,11 @@
 package com.miscompras.core.contracts.flags
 
 import com.miscompras.core.contracts.domain.PolicyDecision
+import com.miscompras.core.models.FlagEntry
 import com.miscompras.core.models.FlagEvaluationContext
 import com.miscompras.core.models.FlagSnapshot
 import com.miscompras.core.models.FlagValue
+import com.miscompras.core.models.FlagValueType
 import kotlinx.serialization.json.JsonElement
 
 /**
@@ -121,13 +123,26 @@ private class ImmutableFlagProviderChain(
 }
 
 /**
- * Centralized synchronous feature flag evaluator supporting point evaluation and snapshot reads.
+ * Centralized synchronous feature flag evaluator supporting point evaluation, per-flag
+ * [FlagEntry] inspection, and snapshot reads.
  */
 interface FeatureFlagEvaluator {
     fun evaluate(
         key: String,
         context: FlagEvaluationContext,
     ): FlagValue?
+
+    /**
+     * Evaluates [key] for [context], returning [FlagEntry.Resolved] when present and matching
+     * [expectedType] (or when [expectedType] is `null`), [FlagEntry.Failed] with
+     * [FlagErrorCodes.FLAG_TYPE_MISMATCH] when the stored value has a different type, or `null`
+     * when the key is absent.
+     */
+    fun evaluateEntry(
+        key: String,
+        context: FlagEvaluationContext,
+        expectedType: FlagValueType? = null,
+    ): FlagEntry?
 
     fun evaluateBoolean(
         key: String,
@@ -153,16 +168,24 @@ interface FeatureFlagEvaluator {
         defaultValue: JsonElement,
     ): JsonElement
 
-    fun evaluateSnapshot(context: FlagEvaluationContext): FlagSnapshot
+    fun evaluateSnapshot(
+        context: FlagEvaluationContext,
+        expectedTypes: Map<String, FlagValueType> = emptyMap(),
+    ): FlagSnapshot
 }
 
 /**
  * Domain- and environment-scoped facade over [FeatureFlagEvaluator] that binds a fixed
- * namespace [scope] and [context], preventing `DEV`/`STAGING`/`PROD` or cross-domain flag mixing.
+ * [scope] and [context], supporting exact flat keys as well as optional namespace prefixing.
  */
 interface ScopedFlagManager {
     val scope: String
     val context: FlagEvaluationContext
+
+    fun evaluateEntry(
+        key: String,
+        expectedType: FlagValueType? = null,
+    ): FlagEntry?
 
     fun isEnabled(
         key: String,

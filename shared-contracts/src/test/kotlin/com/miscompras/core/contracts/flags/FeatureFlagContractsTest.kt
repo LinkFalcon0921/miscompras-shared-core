@@ -3,6 +3,7 @@ package com.miscompras.core.contracts.flags
 import com.miscompras.core.contracts.ErrorCategory
 import com.miscompras.core.contracts.StandardErrorResponse
 import com.miscompras.core.models.CoreJson
+import com.miscompras.core.models.FlagEntry
 import com.miscompras.core.models.FlagEnvironment
 import com.miscompras.core.models.FlagEvaluationContext
 import com.miscompras.core.models.FlagPlatform
@@ -86,7 +87,7 @@ class FeatureFlagContractsTest :
                             environment = context.environment,
                             platform = context.platform,
                             revision = "fb-1",
-                            values = mapOf("k" to FlagValue.StringValue("from-fallback")),
+                            flags = mapOf("k" to FlagEntry.Resolved(FlagValue.StringValue("from-fallback"))),
                             source = sourceName,
                         )
                 }
@@ -151,7 +152,7 @@ class FeatureFlagContractsTest :
                             environment = context.environment,
                             platform = context.platform,
                             revision = "cache-1",
-                            values = mapOf("f" to FlagValue.BooleanValue(true)),
+                            flags = mapOf("f" to FlagEntry.Resolved(FlagValue.BooleanValue(true))),
                             source = sourceName,
                         )
                     }
@@ -228,5 +229,6 @@ class FeatureFlagContractsTest :
             shouldThrow<FlagAccessException> {
                 emptyChain.evaluateSnapshot(devContext)
             }.error.shouldBeInstanceOf<FlagAccessError.ProviderUnavailable>()
+            FlagErrorCodes.FLAG_TYPE_MISMATCH shouldBe "FLAG_TYPE_MISMATCH"
         }
     })

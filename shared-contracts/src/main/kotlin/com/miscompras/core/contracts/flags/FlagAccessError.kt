@@ -13,6 +13,7 @@ object FlagErrorCodes {
     const val FLAG_UNAUTHORIZED: String = "FLAG_UNAUTHORIZED"
     const val FLAG_INELIGIBLE: String = "FLAG_INELIGIBLE"
     const val FLAG_PROVIDER_UNAVAILABLE: String = "FLAG_PROVIDER_UNAVAILABLE"
+    const val FLAG_TYPE_MISMATCH: String = "FLAG_TYPE_MISMATCH"
 }
 
 /**

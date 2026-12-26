@@ -1,6 +1,7 @@
 package com.miscompras.core.domain
 
 import com.miscompras.core.contracts.flags.FlagProviderLink
+import com.miscompras.core.models.FlagEntry
 import com.miscompras.core.models.FlagEvaluationContext
 import com.miscompras.core.models.FlagSnapshot
 import com.miscompras.core.models.FlagValue
@@ -24,7 +25,7 @@ class SnapshotFlagProviderLink(
         if (!matches(context)) {
             return null
         }
-        return snapshot.values[key]
+        return (snapshot.flags[key] as? FlagEntry.Resolved)?.data
     }
 
     override fun evaluateSnapshot(context: FlagEvaluationContext): FlagSnapshot? {

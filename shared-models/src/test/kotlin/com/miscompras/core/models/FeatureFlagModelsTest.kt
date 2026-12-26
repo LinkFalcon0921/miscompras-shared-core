@@ -28,11 +28,10 @@ class FeatureFlagModelsTest :
             }
         }
 
-        "FlagSnapshot round-trips in snake_case with all FlagValue types without event_type discriminator leakage" {
+        "FlagSnapshot round-trips in snake_case with mixed Resolved and Failed entries without event_type leakage" {
             val nestedJson =
                 JsonObject(
                     mapOf(
-                        "event_type" to JsonPrimitive("custom_payload"),
                         "retries" to JsonPrimitive(3),
                         "tags" to JsonArray(listOf(JsonPrimitive("beta"), JsonPrimitive("fast"))),
                     ),
@@ -42,31 +41,65 @@ class FeatureFlagModelsTest :
                     environment = FlagEnvironment.STAGING,
                     platform = FlagPlatform.MOBILE,
                     revision = "rev-2026-12-26-01",
-                    values =
+                    flags =
                         mapOf(
-                            "checkout.v2" to FlagValue.BooleanValue(true),
-                            "checkout.banner" to FlagValue.StringValue("Holiday"),
-                            "checkout.max_items" to FlagValue.LongValue(50L),
-                            "checkout.config" to FlagValue.JsonValue(nestedJson),
+                            "sse_realtime_enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(true)),
+                            "checkout_banner" to FlagEntry.Resolved(FlagValue.StringValue("Holiday")),
+                            "system_count_max_items" to FlagEntry.Resolved(FlagValue.LongValue(50L)),
+                            "body_checkout_config" to FlagEntry.Resolved(FlagValue.JsonValue(nestedJson)),
+                            "broken_limit" to
+                                FlagEntry.Failed(
+                                    FlagEntryError(
+                                        code = "FLAG_TYPE_MISMATCH",
+                                        reason = "Expected long but got string.",
+                                        details =
+                                            mapOf(
+                                                "expected_type" to "long",
+                                                "actual_type" to "string",
+                                                "source" to "bootstrap",
+                                            ),
+                                    ),
+                                ),
                         ),
                     source = "bootstrap",
                 )
 
             val encoded = CoreJson.encodeToString(snapshot)
+            encoded shouldNotContain "event_type"
+
             val root = CoreJson.parseToJsonElement(encoded).jsonObject
             root["environment"]?.jsonPrimitive?.content shouldBe "STAGING"
             root["platform"]?.jsonPrimitive?.content shouldBe "MOBILE"
             root["revision"]?.jsonPrimitive?.content shouldBe "rev-2026-12-26-01"
             root["source"]?.jsonPrimitive?.content shouldBe "bootstrap"
 
-            val valuesObj = root["values"]!!.jsonObject
-            valuesObj["checkout.v2"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "boolean"
-            valuesObj["checkout.v2"].toString() shouldNotContain "event_type"
-            valuesObj["checkout.banner"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "string"
-            valuesObj["checkout.max_items"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "long"
-            valuesObj["checkout.config"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "json"
+            val flagsObj = root["flags"]!!.jsonObject
+            val resolvedBool = flagsObj["sse_realtime_enabled"]!!.jsonObject
+            resolvedBool["status"]!!.jsonPrimitive.content shouldBe "ok"
+            resolvedBool["data"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "boolean"
+
+            val resolvedStr = flagsObj["checkout_banner"]!!.jsonObject
+            resolvedStr["status"]!!.jsonPrimitive.content shouldBe "ok"
+            resolvedStr["data"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "string"
+
+            val resolvedLong = flagsObj["system_count_max_items"]!!.jsonObject
+            resolvedLong["status"]!!.jsonPrimitive.content shouldBe "ok"
+            resolvedLong["data"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "long"
+
+            val resolvedJson = flagsObj["body_checkout_config"]!!.jsonObject
+            resolvedJson["status"]!!.jsonPrimitive.content shouldBe "ok"
+            resolvedJson["data"]!!.jsonObject["type"]!!.jsonPrimitive.content shouldBe "json"
+
+            val failedEntry = flagsObj["broken_limit"]!!.jsonObject
+            failedEntry["status"]!!.jsonPrimitive.content shouldBe "error"
+            val errorObj = failedEntry["error"]!!.jsonObject
+            errorObj["code"]!!.jsonPrimitive.content shouldBe "FLAG_TYPE_MISMATCH"
+            errorObj["details"]!!.jsonObject["expected_type"]!!.jsonPrimitive.content shouldBe "long"
+            errorObj["details"]!!.jsonObject["actual_type"]!!.jsonPrimitive.content shouldBe "string"
 
             CoreJson.decodeFromString<FlagSnapshot>(encoded) shouldBe snapshot
+            snapshot.resolvedValues().keys shouldBe
+                setOf("sse_realtime_enabled", "checkout_banner", "system_count_max_items", "body_checkout_config")
         }
 
         "FlagValueSerializer rejects malformed JSON envelopes" {
@@ -88,6 +121,18 @@ class FeatureFlagModelsTest :
             shouldThrow<SerializationException> {
                 CoreJson.decodeFromString<FlagValue>("""{"type":"float","value":1.5}""")
             }
+        }
+
+        "FlagEntrySerializer and FlagEntryError reject malformed envelopes and blank fields" {
+            shouldThrow<SerializationException> { CoreJson.decodeFromString<FlagEntry>("123") }
+            shouldThrow<SerializationException> { CoreJson.decodeFromString<FlagEntry>("""{"data":true}""") }
+            shouldThrow<SerializationException> { CoreJson.decodeFromString<FlagEntry>("""{"status":123}""") }
+            shouldThrow<SerializationException> { CoreJson.decodeFromString<FlagEntry>("""{"status":"ok"}""") }
+            shouldThrow<SerializationException> { CoreJson.decodeFromString<FlagEntry>("""{"status":"error"}""") }
+            shouldThrow<SerializationException> { CoreJson.decodeFromString<FlagEntry>("""{"status":"unknown"}""") }
+
+            shouldThrow<IllegalArgumentException> { FlagEntryError(code = " ", reason = "bad") }
+            shouldThrow<IllegalArgumentException> { FlagEntryError(code = "FLAG_OFFLINE", reason = " ") }
         }
 
         "FlagSnapshot rejects blank revision or source" {
@@ -127,11 +172,12 @@ class FeatureFlagModelsTest :
                     environment = FlagEnvironment.PROD,
                     platform = FlagPlatform.MOBILE,
                     revision = "etag-99",
-                    values = mapOf("rooms.live_sync" to FlagValue.BooleanValue(true)),
+                    flags = mapOf("sse_realtime_enabled" to FlagEntry.Resolved(FlagValue.BooleanValue(true))),
                     source = "bootstrap",
                 )
             val withSnapshot = withoutSnapshot.copy(flagSnapshot = snapshot)
             val encodedWith = CoreJson.encodeToString(withSnapshot)
+            encodedWith shouldNotContain "event_type"
             CoreJson.decodeFromString<BootstrapConfigDto>(encodedWith) shouldBe withSnapshot
         }
     })

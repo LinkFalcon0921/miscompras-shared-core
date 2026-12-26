@@ -46,9 +46,10 @@ public final class com/miscompras/core/domain/DefaultFeatureFlagEvaluator : com/
 	public synthetic fun <init> (Lcom/miscompras/core/contracts/flags/FlagProviderLink;Lcom/miscompras/core/contracts/flags/FlagContextValidator;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun evaluate (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/models/FlagValue;
 	public fun evaluateBoolean (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Z)Z
+	public fun evaluateEntry (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lcom/miscompras/core/models/FlagValueType;)Lcom/miscompras/core/models/FlagEntry;
 	public fun evaluateJson (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
 	public fun evaluateLong (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;J)J
-	public fun evaluateSnapshot (Lcom/miscompras/core/models/FlagEvaluationContext;)Lcom/miscompras/core/models/FlagSnapshot;
+	public fun evaluateSnapshot (Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/util/Map;)Lcom/miscompras/core/models/FlagSnapshot;
 	public fun evaluateString (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Ljava/lang/String;)Ljava/lang/String;
 }
 
@@ -123,9 +124,10 @@ public final class com/miscompras/core/domain/DefaultRoomStateMachine : com/misc
 public final class com/miscompras/core/domain/DefaultScopedFlagManager : com/miscompras/core/contracts/flags/ScopedFlagManager {
 	public static final field Companion Lcom/miscompras/core/domain/DefaultScopedFlagManager$Companion;
 	public static final field DEFAULT_SEPARATOR Ljava/lang/String;
-	public fun <init> (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lcom/miscompras/core/contracts/flags/FeatureFlagEvaluator;Ljava/lang/String;)V
-	public synthetic fun <init> (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lcom/miscompras/core/contracts/flags/FeatureFlagEvaluator;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lcom/miscompras/core/contracts/flags/FeatureFlagEvaluator;Ljava/lang/String;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/miscompras/core/models/FlagEvaluationContext;Lcom/miscompras/core/contracts/flags/FeatureFlagEvaluator;Ljava/lang/String;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun childScope (Ljava/lang/String;)Lcom/miscompras/core/contracts/flags/ScopedFlagManager;
+	public fun evaluateEntry (Ljava/lang/String;Lcom/miscompras/core/models/FlagValueType;)Lcom/miscompras/core/models/FlagEntry;
 	public fun getContext ()Lcom/miscompras/core/models/FlagEvaluationContext;
 	public fun getJson (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)Lkotlinx/serialization/json/JsonElement;
 	public fun getLong (Ljava/lang/String;J)J
