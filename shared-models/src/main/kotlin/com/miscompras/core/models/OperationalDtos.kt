@@ -221,18 +221,13 @@ data class SettlementBalance(
     message =
         "Replaced by FlagSnapshot (via BootstrapConfigDto.flagSnapshot) for feature flag values. " +
             "Scheduled for removal in 0.8.x/0.9.x after backend migration; note that " +
-            "allowedInviteDurations and keyRotationOnEphemeralExpiry must be migrated to dedicated " +
-            "BootstrapConfigDto fields before removal.",
+            "allowedInviteDurations must be migrated to a dedicated BootstrapConfigDto field before removal.",
     replaceWith = ReplaceWith("FlagSnapshot"),
 )
 @Serializable
 data class FeatureFlagsConfig(
-    @SerialName("flags_map")
-    val flagsMap: Map<String, Boolean> = emptyMap(),
     @SerialName("allowed_invite_durations")
     val allowedInviteDurations: List<InviteDurationPreset> = InviteDurationPreset.DEFAULT_PRESETS,
-    @SerialName("key_rotation_on_ephemeral_expiry")
-    val keyRotationOnEphemeralExpiry: Boolean = false,
 )
 
 @Serializable
