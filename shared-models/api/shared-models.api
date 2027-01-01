@@ -313,17 +313,13 @@ public final class com/miscompras/core/models/EncryptedEnvelope$Companion {
 public final class com/miscompras/core/models/FeatureFlagsConfig {
 	public static final field Companion Lcom/miscompras/core/models/FeatureFlagsConfig$Companion;
 	public fun <init> ()V
-	public fun <init> (Ljava/util/Map;Ljava/util/List;Z)V
-	public synthetic fun <init> (Ljava/util/Map;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1 ()Ljava/util/Map;
-	public final fun component2 ()Ljava/util/List;
-	public final fun component3 ()Z
-	public final fun copy (Ljava/util/Map;Ljava/util/List;Z)Lcom/miscompras/core/models/FeatureFlagsConfig;
-	public static synthetic fun copy$default (Lcom/miscompras/core/models/FeatureFlagsConfig;Ljava/util/Map;Ljava/util/List;ZILjava/lang/Object;)Lcom/miscompras/core/models/FeatureFlagsConfig;
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/miscompras/core/models/FeatureFlagsConfig;
+	public static synthetic fun copy$default (Lcom/miscompras/core/models/FeatureFlagsConfig;Ljava/util/List;ILjava/lang/Object;)Lcom/miscompras/core/models/FeatureFlagsConfig;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getAllowedInviteDurations ()Ljava/util/List;
-	public final fun getFlagsMap ()Ljava/util/Map;
-	public final fun getKeyRotationOnEphemeralExpiry ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
