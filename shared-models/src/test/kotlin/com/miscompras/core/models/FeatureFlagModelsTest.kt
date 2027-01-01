@@ -156,7 +156,7 @@ class FeatureFlagModelsTest :
 
         "BootstrapConfigDto round-trips with and without flag_snapshot" {
             @Suppress("DEPRECATION")
-            val legacyFlags = FeatureFlagsConfig(flagsMap = mapOf("legacy" to true))
+            val legacyFlags = FeatureFlagsConfig()
             val withoutSnapshot =
                 BootstrapConfigDto(
                     featureFlags = legacyFlags,

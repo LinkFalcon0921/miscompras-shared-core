@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2027-01-01
+
+### Removed
+- **`:shared-models` (`OperationalDtos.kt`):** eliminados los campos legacy `flagsMap` (`flags_map`) y `keyRotationOnEphemeralExpiry` (`key_rotation_on_ephemeral_expiry`) de `FeatureFlagsConfig` (reemplazados por `BootstrapConfigDto.flagSnapshot` en `GET /v1/bootstrap/config`), conservando únicamente `allowedInviteDurations` (`allowed_invite_durations`) mientras se migra a un campo dedicado de `BootstrapConfigDto`.
+- **Pruebas:** actualizado `FeatureFlagModelsTest` para construir `FeatureFlagsConfig()` sin `flagsMap`.
+
 ## [0.8.0] - 2026-12-26
 
 ### Changed
